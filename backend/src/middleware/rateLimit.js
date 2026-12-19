@@ -38,4 +38,11 @@ const searchLimiter = limiter({
   message: 'Too many searches. Please wait a moment.',
 });
 
-module.exports = { authLimiter, passwordResetLimiter, searchLimiter };
+/** Recommendations: loaded automatically with pages, so the limit is higher. */
+const recommendationLimiter = limiter({
+  windowMinutes: 1,
+  max: 120,
+  message: 'Too many requests. Please wait a moment.',
+});
+
+module.exports = { authLimiter, passwordResetLimiter, searchLimiter, recommendationLimiter };

@@ -33,6 +33,11 @@
   --color-agent-search: #3466c2;
   --color-agent-relax: #7a4cc2;
   --color-agent-aggregator: #5b6475;
+  --color-agent-preference: #a8436b;
+  --color-agent-recommend: #2e7d4f;
+  --color-agent-dialogue: #9a5b13;
+  --color-agent-knowledge: #1f7a94;
+  --color-agent-assistant: #4b4ac0;
   --color-agent-system: #8a93a3;
 
   --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, "Segoe UI", sans-serif;

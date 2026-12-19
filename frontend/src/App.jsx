@@ -5,6 +5,7 @@ import { GuestOnlyRoute, ProtectedRoute } from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Search from './pages/Search';
 import Dashboard from './pages/Dashboard';
+import Preferences from './pages/Preferences';
 import Profile from './pages/Profile';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
@@ -23,7 +24,7 @@ import { Forbidden, NotFound } from './pages/StatusPages';
  * Routes
  *   public:         /, /search, /products/:id, /forgot-password, /reset-password
  *   guests only:    /login, /register
- *   logged in:      /dashboard, /profile
+ *   logged in:      /dashboard, /profile, /preferences
  *   administrators: /admin/agents, /admin/agents/tasks/:id, /admin/users, /admin/categories
  *   sellers/admins: /seller/products, /seller/products/new, /seller/products/:id
  */
@@ -48,6 +49,7 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="profile" element={<Profile />} />
+              <Route path="preferences" element={<Preferences />} />
             </Route>
 
             <Route element={<ProtectedRoute roles={['seller', 'admin']} />}>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { productApi } from '../api/endpoints';
 import { CategoryIcon } from '../components/ProductImage';
 import { AnnotatedQuery } from '../components/AnnotatedQuery';
+import { Recommendations } from '../components/Recommendations';
 import { useAuth } from '../context/AuthContext';
 import { ButtonLink } from '../components/ui';
 import { formatPKR } from '../lib/format';
@@ -156,6 +157,8 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
+      <Recommendations key={user?.id || 'guest'} className="mx-auto max-w-7xl px-4 pt-14 sm:px-6" />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">

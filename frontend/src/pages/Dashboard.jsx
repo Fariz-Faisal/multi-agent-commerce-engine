@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { userApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { Alert, ButtonLink, EmptyState, RoleBadge, Spinner, StatusPill } from '../components/ui';
+import { Recommendations } from '../components/Recommendations';
 import { formatDate, formatMs, timeAgo } from '../lib/format';
 
 function RoleSection({ role }) {
@@ -132,6 +133,7 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+      {data && <Recommendations className="mt-14" manage />}
     </div>
   );
 }

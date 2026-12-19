@@ -4,10 +4,14 @@ import { Link, useParams } from 'react-router';
 import { productApi } from '../api/endpoints';
 import { ProductImage } from '../components/ProductImage';
 import { Alert, ButtonLink, EmptyState, Spinner } from '../components/ui';
+import { Recommendations } from '../components/Recommendations';
+import { useAuth } from '../context/AuthContext';
 import { formatPKR, specRows } from '../lib/format';
 
 export default function ProductDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const userId = user?.id;
   const [product, setProduct] = useState(null);
   const [error, setError] = useState(null);
   const [picture, setPicture] = useState(0);
@@ -25,6 +29,12 @@ export default function ProductDetail() {
       cancelled = true;
     };
   }, [id]);
+
+  // Viewed products shape the customer's recommendations (guests are not tracked).
+  const productId = product?.id;
+  useEffect(() => {
+    if (userId && productId) productApi.recordView(productId).catch(() => {});
+  }, [userId, productId]);
 
   if (error) {
     return (
@@ -103,6 +113,8 @@ export default function ProductDetail() {
           </dl>
         </section>
       )}
+
+      <Recommendations key={product.id} productId={product.id} className="mt-14" />
     </div>
   );
 }

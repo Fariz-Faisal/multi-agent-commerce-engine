@@ -148,6 +148,32 @@ async function findPublished(id) {
   return rows.length ? { ...toProduct(rows[0]), sellerName: rows[0].seller_name } : null;
 }
 
+/**
+ * Basic recommendations in plain SQL, used only when the AI service cannot be
+ * reached: same category at the closest price, or the most viewed products.
+ */
+async function fallbackRecommendations({ productId, limit }) {
+  const columns = 'p.*, c.slug AS category_slug, c.name AS category_name';
+  const { rows } = productId
+    ? await db.query(
+        `SELECT ${columns} FROM products base
+           JOIN products p ON p.category_id = base.category_id AND p.id <> base.id
+           JOIN categories c ON c.id = p.category_id
+          WHERE base.id = $1 AND p.status = 'published' AND p.is_available
+          ORDER BY ABS(p.price - base.price), p.id LIMIT $2`,
+        [productId, limit]
+      )
+    : await db.query(
+        `SELECT ${columns} FROM products p JOIN categories c ON c.id = p.category_id
+           LEFT JOIN (SELECT product_id, COUNT(DISTINCT user_id) AS n FROM user_interactions GROUP BY product_id) v
+             ON v.product_id = p.id
+          WHERE p.status = 'published' AND p.is_available
+          ORDER BY COALESCE(v.n, 0) DESC, p.id DESC LIMIT $1`,
+        [limit]
+      );
+  return rows.map((r) => ({ ...toProduct(r), relevance: { score: null, matched: [], unmatched: [] } }));
+}
+
 /** Brands and features already in the catalogue, offered while a seller types. */
 async function listingSuggestions() {
   const [brands, features] = await Promise.all([
@@ -157,4 +183,4 @@ async function listingSuggestions() {
   return { brands: brands.rows.map((r) => r.brand), features: features.rows.map((r) => r.feature) };
 }
 
-module.exports = { categoriesWithCounts, categoryExists, facets, fallbackSearch, findPublished, listingSuggestions, toProduct };
+module.exports = { categoriesWithCounts, categoryExists, facets, fallbackSearch, findPublished, fallbackRecommendations, listingSuggestions, toProduct };

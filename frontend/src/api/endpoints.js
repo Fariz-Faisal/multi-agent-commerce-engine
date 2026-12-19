@@ -23,11 +23,20 @@ export const userApi = {
 export const productApi = {
   categories: () => api('/products/categories'),
   detail: (id) => api(`/products/${id}`),
+  similar: (id, limit) => api(`/products/${id}/similar`, { query: { limit } }),
+  recordView: (id) => api(`/products/${id}/view`, { method: 'POST' }),
   facets: (category) => api('/products/facets', { query: { category } }),
   /** Keyword search (GET). params: q, category, minPrice, maxPrice, brands[], features[], inStock, sort, page, limit */
   keywordSearch: (params, signal) => api('/products/search', { query: params, signal }),
   /** Natural-language search (POST). */
   naturalSearch: (body, signal) => api('/products/search/natural', { method: 'POST', body, signal }),
+};
+
+export const recommendationApi = {
+  personal: (limit) => api('/recommendations', { query: { limit } }),
+  preferences: () => api('/recommendations/preferences'),
+  savePreferences: (data) => api('/recommendations/preferences', { method: 'PUT', body: data }),
+  clearHistory: () => api('/recommendations/history', { method: 'DELETE' }),
 };
 
 /** Product Management (sellers: own listings, administrators: all) */

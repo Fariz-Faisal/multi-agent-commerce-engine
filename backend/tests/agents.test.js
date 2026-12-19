@@ -322,7 +322,7 @@ describe('Agent monitoring API (admin only)', () => {
     expect(res.status).toBe(200);
     const data = res.body.data;
     expect(data.aiService.status).toBe('ok');
-    expect(data.agents).toHaveLength(5);
+    expect(data.agents.length).toBeGreaterThanOrEqual(5);
     expect(data.agents.find((a) => a.key === 'product_search')).toMatchObject({ online: true, technique: 'TF-IDF' });
     expect(data.workflows[0].mermaid).toBe('graph TD;');
     expect(data.taskStats.total).toBeGreaterThan(0);

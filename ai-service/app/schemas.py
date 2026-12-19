@@ -37,6 +37,46 @@ class ProductSearchInput(BaseModel):
     offset: int = Field(default=0, ge=0, le=10000)
 
 
+class Interaction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    product_id: int = Field(ge=1)
+    type: Literal["view", "purchase"]
+    age_days: float = Field(ge=0, le=3650)
+
+
+class SavedPreferences(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    categories: list[str] = Field(default_factory=list, max_length=20)
+    brands: list[str] = Field(default_factory=list, max_length=20)
+    max_price: float | None = Field(default=None, gt=0)
+
+
+class CustomerSignals(BaseModel):
+    """What Express knows about the customer. Empty for guests."""
+    model_config = ConfigDict(extra="forbid")
+
+    interactions: list[Interaction] = Field(default_factory=list, max_length=100)
+    searches: list[str] = Field(default_factory=list, max_length=20)
+    preferences: SavedPreferences = Field(default_factory=SavedPreferences)
+
+
+class RecommendationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["personal", "similar"] = "personal"
+    product_id: int | None = Field(default=None, ge=1)
+    signals: CustomerSignals = Field(default_factory=CustomerSignals)
+    limit: int = Field(default=8, ge=1, le=24)
+
+    @model_validator(mode="after")
+    def product_needed(self):
+        if self.mode == "similar" and self.product_id is None:
+            raise ValueError("product_id is required for similar products")
+        return self
+
+
 class WorkflowRunRequest(BaseModel):
     task_id: int | None = None
     task_type: str = Field(pattern=r"^[a-z][a-z0-9_]*$", max_length=60)
@@ -46,4 +86,5 @@ class WorkflowRunRequest(BaseModel):
 # Validators for each task type's input. Future task types add an entry.
 TASK_INPUT_SCHEMAS: dict[str, type[BaseModel]] = {
     "product_search": ProductSearchInput,
+    "recommendations": RecommendationInput,
 }

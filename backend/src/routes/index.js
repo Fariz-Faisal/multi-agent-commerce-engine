@@ -5,6 +5,7 @@
  *                     agents              (Module 2: AI Agent Coordination)
  *                     products            (Module 3: Intelligent Product Search)
  * P1 Final:           seller/products     (Module 4: Product Management)
+ *                     recommendations     (Module 5: Smart Recommendations)
  * Future modules add one line each, e.g. router.use('/orders', orderRoutes).
  */
 const { Router } = require('express');
@@ -15,6 +16,7 @@ const adminRoutes = require('./adminRoutes');
 const productRoutes = require('./productRoutes');
 const agentRoutes = require('./agentRoutes');
 const listingRoutes = require('./listingRoutes');
+const recommendationRoutes = require('./recommendationRoutes');
 
 const router = Router();
 
@@ -37,5 +39,6 @@ router.use('/admin', adminRoutes);
 router.use('/products', productRoutes);
 router.use('/agents', agentRoutes);
 router.use('/seller/products', listingRoutes);
+router.use('/recommendations', recommendationRoutes);
 
 module.exports = router;

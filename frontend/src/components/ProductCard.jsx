@@ -18,7 +18,10 @@ function ScoreBar({ score }) {
   );
 }
 
-export function ProductCard({ product, rank }) {
+/**
+ * @param reasons  recommendations: show why the product is suggested instead of a match score
+ */
+export function ProductCard({ product, rank, reasons = false }) {
   const { relevance = {} } = product;
   const specs = keySpecs(product.specifications);
   const matched = relevance.matched || [];
@@ -57,7 +60,11 @@ export function ProductCard({ product, rank }) {
           </ul>
         )}
 
-        {(matched.length > 0 || unmatched.length > 0) && (
+        {reasons && matched.length > 0 && (
+          <p className="text-sm text-teal-dark first-letter:uppercase">{matched.join(', ')}</p>
+        )}
+
+        {!reasons && (matched.length > 0 || unmatched.length > 0) && (
           <ul className="flex flex-wrap gap-1.5" aria-label="How this product matches your search">
             {matched.map((m) => (
               <li key={`m-${m}`} className="rounded bg-teal-tint px-1.5 py-0.5 text-xs font-medium text-teal-dark">
@@ -79,7 +86,7 @@ export function ProductCard({ product, rank }) {
               {product.isAvailable ? `In stock (${product.stockQuantity})` : 'Currently unavailable'}
             </p>
           </div>
-          <ScoreBar score={relevance.score} />
+          {!reasons && <ScoreBar score={relevance.score} />}
         </div>
       </div>
     </article>

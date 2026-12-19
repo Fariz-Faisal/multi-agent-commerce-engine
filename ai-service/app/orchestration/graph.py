@@ -26,7 +26,8 @@ from __future__ import annotations
 
 from langgraph.graph import END, START, StateGraph
 
-from app.orchestration.state import SearchState
+from app.agents.recommendation_flow import RecommendationAggregator, RecommendationRouter
+from app.orchestration.state import RecommendationState, SearchState
 
 
 def build_product_search_graph(registry):
@@ -55,4 +56,28 @@ def build_product_search_graph(registry):
     graph.add_edge("query_relaxation", "product_search")
     graph.add_edge("result_aggregator", END)
 
+    return graph.compile()
+
+
+def build_recommendation_graph(registry):
+    """
+    START -> [orchestrator] --personal--> [preference_analysis] --> [recommendation] -> [result_aggregator] -> END
+                    |                                                     ^
+                    +--similar (a product is given)-----------------------+
+    """
+    graph = StateGraph(RecommendationState)
+    graph.add_node("orchestrator", RecommendationRouter())
+    graph.add_node("preference_analysis", registry.agent("preference_analysis"))
+    graph.add_node("recommendation", registry.agent("recommendation"))
+    graph.add_node("result_aggregator", RecommendationAggregator())
+
+    graph.add_edge(START, "orchestrator")
+    graph.add_conditional_edges(
+        "orchestrator",
+        lambda state: state["next"],
+        {"personal": "preference_analysis", "similar": "recommendation"},
+    )
+    graph.add_edge("preference_analysis", "recommendation")
+    graph.add_edge("recommendation", "result_aggregator")
+    graph.add_edge("result_aggregator", END)
     return graph.compile()

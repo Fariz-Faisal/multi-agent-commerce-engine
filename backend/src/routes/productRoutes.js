@@ -8,9 +8,11 @@ const env = require('../config/env');
 const controller = require('../controllers/productController');
 const { validate } = require('../middleware/validate');
 const { authenticateUser, optionalAuthentication } = require('../middleware/authenticate');
-const { searchLimiter } = require('../middleware/rateLimit');
+const { searchLimiter, recommendationLimiter } = require('../middleware/rateLimit');
 const schemas = require('../validators/searchSchemas');
 const { productIdParamSchema } = require('../validators/listingSchemas');
+const { recommendationQuerySchema } = require('../validators/recommendationSchemas');
+const recommendations = require('../controllers/recommendationController');
 
 const router = Router();
 const searchAuth = env.SEARCH_REQUIRES_LOGIN ? authenticateUser() : optionalAuthentication();
@@ -31,7 +33,18 @@ router.post(
   validate(schemas.naturalSearchBodySchema),
   controller.naturalSearch
 );
-// Keep last: matches any single path segment.
+// Keep below the fixed paths: matches any single path segment.
 router.get('/:id', validate(productIdParamSchema, 'params'), controller.detail);
+
+// Module 5: Smart Recommendations
+router.get(
+  '/:id/similar',
+  recommendationLimiter,
+  optionalAuthentication(),
+  validate(productIdParamSchema, 'params'),
+  validate(recommendationQuerySchema, 'query'),
+  recommendations.similar
+);
+router.post('/:id/view', recommendationLimiter, optionalAuthentication(), validate(productIdParamSchema, 'params'), recommendations.recordView);
 
 module.exports = router;

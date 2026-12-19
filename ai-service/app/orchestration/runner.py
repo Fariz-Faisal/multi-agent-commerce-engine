@@ -2,10 +2,11 @@
 Runs a task through its LangGraph workflow and returns the unified result
 plus the full execution trace.
 
-This module also creates the default registry for Phase 1:
+This module also creates the default registry:
   agents:    orchestrator, query_understanding, product_search,
              query_relaxation, result_aggregator
-  workflows: product_search
+             preference_analysis, recommendation
+  workflows: product_search, recommendations
 """
 from __future__ import annotations
 
@@ -14,10 +15,12 @@ import time
 from app.agents.base import AgentExecutionError
 from app.agents.orchestrator import OrchestratorAgent, ResultEvaluator
 from app.agents.product_search import ProductSearchAgent
+from app.agents.preference_analysis import PreferenceAnalysisAgent
 from app.agents.query_relaxation import QueryRelaxationAgent
 from app.agents.query_understanding import QueryUnderstandingAgent
+from app.agents.recommendation import RecommendationAgent
 from app.agents.result_aggregator import ResultAggregatorAgent
-from app.orchestration.graph import build_product_search_graph
+from app.orchestration.graph import build_product_search_graph, build_recommendation_graph
 from app.orchestration.registry import AgentRegistry, WorkflowDefinition
 from app.orchestration.trace import TraceRecorder
 
@@ -37,6 +40,8 @@ def build_default_registry() -> AgentRegistry:
         ProductSearchAgent(),
         QueryRelaxationAgent(),
         ResultAggregatorAgent(),
+        PreferenceAnalysisAgent(),
+        RecommendationAgent(),
     ):
         registry.register_agent(agent)
     registry.result_evaluator = ResultEvaluator()
@@ -51,8 +56,17 @@ def build_default_registry() -> AgentRegistry:
             primary_agent="product_search",
         )
     )
-    # Future modules register further workflows here, e.g.
-    # registry.register_workflow(WorkflowDefinition("recommendations", ...))
+    registry.register_workflow(
+        WorkflowDefinition(
+            task_type="recommendations",
+            name="Smart Recommendations",
+            description="Build a preference profile, then rank products for the customer, or find products similar to a given one.",
+            builder=build_recommendation_graph,
+            agents=["orchestrator", "preference_analysis", "recommendation", "result_aggregator"],
+            primary_agent="recommendation",
+        )
+    )
+    # Future modules register further workflows here.
     return registry
 
 

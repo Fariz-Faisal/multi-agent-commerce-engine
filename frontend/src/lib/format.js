@@ -44,6 +44,8 @@ export const AGENTS = {
   product_search: { name: 'Product Search', color: 'var(--color-agent-search)', short: 'PS' },
   query_relaxation: { name: 'Query Relaxation', color: 'var(--color-agent-relax)', short: 'QR' },
   result_aggregator: { name: 'Result Aggregator', color: 'var(--color-agent-aggregator)', short: 'RA' },
+  preference_analysis: { name: 'Preference Analysis', color: 'var(--color-agent-preference)', short: 'PA' },
+  recommendation: { name: 'Recommendation', color: 'var(--color-agent-recommend)', short: 'RC' },
 };
 export const SYSTEM_AGENT = { name: 'Express API', color: 'var(--color-agent-system)', short: 'API' };
 

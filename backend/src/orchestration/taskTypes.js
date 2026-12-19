@@ -3,11 +3,10 @@
  * layer. Each entry defines how its input is validated and what happens if
  * the AI service is unavailable.
  *
- * Future modules add one entry each, e.g.
- *   recommendations: { label: 'Smart Recommendations', inputSchema, fallback: null }
- * and a matching workflow in the Python service.
+ * Future modules add one entry each and a matching workflow in the Python service.
  */
 const productModel = require('../models/productModel');
+const { recommendationTaskInputSchema } = require('../validators/recommendationSchemas');
 const { productSearchTaskInputSchema } = require('../validators/searchSchemas');
 
 /** Basic PostgreSQL search used when the AI service cannot be reached. */
@@ -39,6 +38,20 @@ async function productSearchFallback(input) {
   };
 }
 
+async function recommendationFallback(input) {
+  const results = await productModel.fallbackRecommendations({ productId: input.product_id, limit: input.limit });
+  const similar = input.mode === 'similar';
+  return {
+    strategy: similar ? 'similar' : 'popular',
+    title: similar ? 'Similar products' : 'Popular products',
+    message: `${results.length} product(s) found with a basic database query.`,
+    total: results.length,
+    basedOn: null,
+    results,
+    related: [],
+  };
+}
+
 const TASK_TYPES = {
   product_search: {
     label: 'Intelligent Product Search',
@@ -46,6 +59,13 @@ const TASK_TYPES = {
     inputSchema: productSearchTaskInputSchema,
     describe: (input) => input.query || '(filters only)',
     fallback: productSearchFallback,
+  },
+  recommendations: {
+    label: 'Smart Recommendations',
+    module: 'Smart Recommendations',
+    inputSchema: recommendationTaskInputSchema,
+    describe: (input) => (input.mode === 'similar' ? `Products similar to #${input.product_id}` : 'Personal recommendations'),
+    fallback: recommendationFallback,
   },
 };
 

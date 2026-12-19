@@ -36,3 +36,22 @@ class SearchState(TypedDict, total=False):
     next: str                # "relax" | "done"
 
     output: dict
+
+
+class RecommendationState(TypedDict, total=False):
+    """
+    Shared state of the recommendation workflow:
+      orchestrator         -> next
+      preference_analysis  -> profile
+      recommendation       -> strategy, results, related
+      result_aggregator    -> output
+    """
+    task_id: int | None
+    task_type: str
+    input: dict
+    next: str                # "personal" | "similar"
+    profile: dict
+    strategy: str            # "personal" | "popular" | "similar"
+    results: list[dict]
+    related: list[dict]
+    output: dict
