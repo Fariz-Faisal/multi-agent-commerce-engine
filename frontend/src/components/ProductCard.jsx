@@ -1,0 +1,94 @@
+/**
+ * Search result card. Everything shown comes from the database row returned
+ * by the search; the relevance block explains why the product ranked here.
+ */
+import { formatPKR, keySpecs } from '../lib/format';
+
+const CATEGORY_TINT = {
+  smartphones: '#E6EEF9',
+  laptops: '#E7F0EE',
+  headphones: '#F4ECE0',
+  smartwatches: '#EDE8F6',
+  tablets: '#E8EDF2',
+  cameras: '#F3E9E7',
+  televisions: '#E5EBF0',
+  gaming: '#EAEFE3',
+};
+
+function ScoreBar({ score }) {
+  if (score === null || score === undefined) return null;
+  return (
+    <div className="flex items-center gap-2" title={`Relevance score ${score} out of 100`}>
+      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-line" aria-hidden="true">
+        <div className="h-full rounded-full bg-teal" style={{ width: `${Math.max(4, score)}%` }} />
+      </div>
+      <span className="text-xs font-semibold text-ink-soft">{Math.round(score)}% match</span>
+    </div>
+  );
+}
+
+export function ProductCard({ product, rank }) {
+  const { relevance = {} } = product;
+  const specs = keySpecs(product.specifications);
+  const matched = relevance.matched || [];
+  const unmatched = relevance.unmatched || [];
+
+  return (
+    <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong">
+      <div className="relative flex h-24 items-center justify-center sm:h-28" style={{ background: CATEGORY_TINT[product.category.slug] || '#ECEFF3' }}>
+        <img src={product.imageUrl} alt="" className="h-14 w-14 opacity-90 sm:h-16 sm:w-16" loading="lazy" />
+        {rank !== undefined && (
+          <span className="absolute left-3 top-3 rounded bg-surface/90 px-1.5 py-0.5 text-xs font-semibold text-ink-soft" title="Position in ranking">
+            #{rank}
+          </span>
+        )}
+        {!product.isAvailable && (
+          <span className="absolute right-3 top-3 rounded bg-ink px-2 py-0.5 text-xs font-semibold text-white">Out of stock</span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div>
+          <p className="flex gap-2 text-xs font-medium">
+            <span className="text-ink-soft">{product.brand}</span>
+            <span className="text-muted">{product.category.name}</span>
+          </p>
+          <h3 className="mt-0.5 text-[1.05rem] font-semibold leading-snug">{product.name}</h3>
+        </div>
+
+        {specs.length > 0 && (
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-soft">
+            {specs.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        )}
+
+        {(matched.length > 0 || unmatched.length > 0) && (
+          <ul className="flex flex-wrap gap-1.5" aria-label="How this product matches your search">
+            {matched.map((m) => (
+              <li key={`m-${m}`} className="rounded bg-teal-tint px-1.5 py-0.5 text-xs font-medium text-teal-dark">
+                <span aria-hidden="true">✓ </span><span className="sr-only">Matches </span>{m}
+              </li>
+            ))}
+            {unmatched.map((m) => (
+              <li key={`u-${m}`} className="rounded bg-ink/5 px-1.5 py-0.5 text-xs font-medium text-muted line-through decoration-muted/60">
+                <span className="sr-only">Does not match </span>{m}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-1">
+          <div>
+            <p className="display-narrow text-xl font-bold">{formatPKR(product.price)}</p>
+            <p className={`text-xs font-medium ${product.isAvailable ? 'text-teal' : 'text-danger'}`}>
+              {product.isAvailable ? `In stock (${product.stockQuantity})` : 'Currently unavailable'}
+            </p>
+          </div>
+          <ScoreBar score={relevance.score} />
+        </div>
+      </div>
+    </article>
+  );
+}

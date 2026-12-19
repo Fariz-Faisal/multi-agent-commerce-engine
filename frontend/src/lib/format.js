@@ -1,0 +1,91 @@
+/** Formatting helpers and shared display metadata. */
+
+export function formatPKR(value) {
+  if (value === null || value === undefined) return '';
+  return `Rs ${Number(value).toLocaleString('en-PK', { maximumFractionDigits: 0 })}`;
+}
+
+export function formatDateTime(value) {
+  if (!value) return '';
+  return new Date(value).toLocaleString('en-GB', {
+    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+export function formatDate(value) {
+  if (!value) return '';
+  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function timeAgo(value) {
+  if (!value) return '';
+  const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return formatDate(value);
+}
+
+export function formatMs(ms) {
+  if (ms === null || ms === undefined) return '–';
+  if (ms < 1) return '<1 ms';
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  return `${(ms / 1000).toFixed(2)} s`;
+}
+
+export const ROLE_LABEL = { customer: 'Customer', seller: 'Seller', admin: 'Administrator' };
+
+/** Display metadata for each agent (colour lane in the monitor). */
+export const AGENTS = {
+  orchestrator: { name: 'Orchestrator', color: 'var(--color-agent-orchestrator)', short: 'OR' },
+  query_understanding: { name: 'Query Understanding', color: 'var(--color-agent-query)', short: 'QU' },
+  product_search: { name: 'Product Search', color: 'var(--color-agent-search)', short: 'PS' },
+  query_relaxation: { name: 'Query Relaxation', color: 'var(--color-agent-relax)', short: 'QR' },
+  result_aggregator: { name: 'Result Aggregator', color: 'var(--color-agent-aggregator)', short: 'RA' },
+};
+export const SYSTEM_AGENT = { name: 'Express API', color: 'var(--color-agent-system)', short: 'API' };
+
+export function agentMeta(key) {
+  return (key && AGENTS[key]) || SYSTEM_AGENT;
+}
+
+export const EVENT_LABEL = {
+  TASK_RECEIVED: 'Task received',
+  ROUTED: 'Routed',
+  AGENT_STARTED: 'Agent started',
+  AGENT_COMPLETED: 'Agent completed',
+  AGENT_FAILED: 'Agent failed',
+  RESULT_COMBINED: 'Results combined',
+  TASK_COMPLETED: 'Task completed',
+  TASK_FAILED: 'Task failed',
+};
+
+/** Pick a few specifications worth showing on a product card. */
+const SPEC_FORMAT = {
+  ram_gb: (v) => `${v}GB RAM`,
+  storage_gb: (v) => (v >= 1024 ? `${v / 1024}TB` : `${v}GB`),
+  battery_mah: (v) => `${v} mAh`,
+  battery_hours: (v) => `${v} h battery`,
+  battery_days: (v) => `${v} days battery`,
+  screen_inches: (v) => `${v}"`,
+  camera_mp: (v) => `${v} MP`,
+  refresh_rate_hz: (v) => `${v} Hz`,
+  gpu: (v) => v.replace('NVIDIA ', ''),
+  processor: (v) => v,
+  type: (v) => v,
+  device_type: (v) => v,
+  camera_type: (v) => v,
+  resolution: (v) => v.toUpperCase(),
+  panel: (v) => v.toUpperCase(),
+  color: (v) => v,
+};
+const SPEC_ORDER = ['processor', 'gpu', 'ram_gb', 'storage_gb', 'screen_inches', 'refresh_rate_hz', 'battery_mah',
+  'battery_hours', 'battery_days', 'camera_mp', 'type', 'device_type', 'camera_type', 'resolution', 'panel', 'color'];
+
+export function keySpecs(specs = {}, max = 4) {
+  return SPEC_ORDER.filter((k) => specs[k] !== undefined && specs[k] !== null && specs[k] !== '')
+    .slice(0, max)
+    .map((k) => SPEC_FORMAT[k](specs[k]));
+}

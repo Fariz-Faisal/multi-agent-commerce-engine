@@ -1,0 +1,50 @@
+-- =====================================================================
+-- Seed 01: reference data (idempotent - safe to run more than once)
+-- Roles, categories, AI agents registry.
+-- =====================================================================
+
+-- Roles (proposal: customers, sellers, administrators)
+INSERT INTO roles (name, description) VALUES
+  ('customer', 'Shops on the platform: searches and browses products.'),
+  ('seller',   'Sells on the platform. Seller tools arrive with later modules.'),
+  ('admin',    'Administers the platform, users and AI agent monitoring.')
+ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description;
+
+-- Product categories used by the demo catalog
+INSERT INTO categories (name, slug, description) VALUES
+  ('Smartphones',            'smartphones',  'Mobile phones and smartphones'),
+  ('Laptops',                'laptops',      'Gaming, business and student laptops'),
+  ('Headphones & Earbuds',   'headphones',   'Over-ear headphones, earbuds and headsets'),
+  ('Smartwatches',           'smartwatches', 'Smartwatches and fitness bands'),
+  ('Tablets',                'tablets',      'Tablets and iPads'),
+  ('Cameras',                'cameras',      'Mirrorless, DSLR, action and instant cameras'),
+  ('Televisions',            'televisions',  'Smart TVs and LED/OLED televisions'),
+  ('Gaming',                 'gaming',       'Consoles, handhelds, controllers and gaming peripherals')
+ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description;
+
+-- Agents that are IMPLEMENTED in this phase (Modules 2 and 3).
+-- Future agents are registered here when their modules are built.
+INSERT INTO agents (agent_key, name, description, module, version) VALUES
+  ('orchestrator',
+   'Orchestrator',
+   'Receives every task, classifies it, routes it to the right specialized agents through the LangGraph workflow and decides conditional next steps.',
+   'AI Agent Coordination', '1.0.0'),
+  ('query_understanding',
+   'Query Understanding Agent',
+   'Rule-based natural-language parser. Extracts structured requirements (category, budget, specifications, features, brand, purpose) from a customer query.',
+   'Intelligent Product Search', '1.0.0'),
+  ('product_search',
+   'Product Search Agent',
+   'Expands related terms, retrieves candidate products from PostgreSQL and ranks them with TF-IDF similarity plus requirement matching.',
+   'Intelligent Product Search', '1.0.0'),
+  ('query_relaxation',
+   'Query Relaxation Agent',
+   'Triggered when too few products match. Relaxes soft requirements and widens related terms, then hands back to the Product Search Agent.',
+   'Intelligent Product Search', '1.0.0'),
+  ('result_aggregator',
+   'Result Aggregator',
+   'Combines outputs from all agents into one unified response with match explanations.',
+   'AI Agent Coordination', '1.0.0')
+ON CONFLICT (agent_key) DO UPDATE SET
+  name = EXCLUDED.name, description = EXCLUDED.description,
+  module = EXCLUDED.module, version = EXCLUDED.version;
