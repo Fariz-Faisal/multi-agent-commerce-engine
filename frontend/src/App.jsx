@@ -13,15 +13,19 @@ import ResetPassword from './pages/auth/ResetPassword';
 import AgentMonitor from './pages/admin/AgentMonitor';
 import TaskDetail from './pages/admin/TaskDetail';
 import Users from './pages/admin/Users';
+import Categories from './pages/admin/Categories';
+import ProductDetail from './pages/ProductDetail';
+import SellerProducts from './pages/seller/Products';
+import ProductForm from './pages/seller/ProductForm';
 import { Forbidden, NotFound } from './pages/StatusPages';
 
 /**
  * Routes
- *   public:         /, /search, /forgot-password, /reset-password
+ *   public:         /, /search, /products/:id, /forgot-password, /reset-password
  *   guests only:    /login, /register
  *   logged in:      /dashboard, /profile
- *   administrators: /admin/agents, /admin/agents/tasks/:id, /admin/users
- * Future modules add their pages here (e.g. /seller/products for Module 4).
+ *   administrators: /admin/agents, /admin/agents/tasks/:id, /admin/users, /admin/categories
+ *   sellers/admins: /seller/products, /seller/products/new, /seller/products/:id
  */
 export default function App() {
   return (
@@ -31,6 +35,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="search" element={<Search />} />
+            <Route path="products/:id" element={<ProductDetail />} />
             <Route path="forgot-password" element={<ForgotPassword />} />
             <Route path="reset-password" element={<ResetPassword />} />
             <Route path="forbidden" element={<Forbidden />} />
@@ -45,7 +50,14 @@ export default function App() {
               <Route path="profile" element={<Profile />} />
             </Route>
 
+            <Route element={<ProtectedRoute roles={['seller', 'admin']} />}>
+              <Route path="seller/products" element={<SellerProducts />} />
+              <Route path="seller/products/new" element={<ProductForm key="new" />} />
+              <Route path="seller/products/:id" element={<ProductForm />} />
+            </Route>
+
             <Route element={<ProtectedRoute roles={['admin']} />}>
+              <Route path="admin/categories" element={<Categories />} />
               <Route path="admin/agents" element={<AgentMonitor />} />
               <Route path="admin/agents/tasks/:id" element={<TaskDetail />} />
               <Route path="admin/users" element={<Users />} />

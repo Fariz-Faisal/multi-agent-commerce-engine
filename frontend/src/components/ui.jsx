@@ -99,6 +99,10 @@ const ALERT_TONES = {
   warning: 'border-marker/50 bg-warn-tint text-marker-ink',
 };
 
+export function TextArea({ className = '', ...props }) {
+  return <textarea className={`${INPUT_CLASS} w-full py-2 ${className}`} {...props} />;
+}
+
 export function Alert({ tone = 'info', title, children, className = '' }) {
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-md border px-4 py-3 text-sm ${ALERT_TONES[tone]} ${className}`}>
@@ -115,13 +119,15 @@ const PILL_TONES = {
   PENDING: 'bg-ink/5 text-ink-soft',
   active: 'bg-teal-tint text-teal-dark',
   suspended: 'bg-danger-tint text-danger',
+  published: 'bg-teal-tint text-teal-dark',
+  draft: 'bg-marker-tint text-marker-ink',
 };
 
 export function StatusPill({ status, children }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${PILL_TONES[status] || 'bg-ink/5 text-ink-soft'}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-      {children || status.charAt(0) + status.slice(1).toLowerCase()}
+      {children || status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()}
     </span>
   );
 }

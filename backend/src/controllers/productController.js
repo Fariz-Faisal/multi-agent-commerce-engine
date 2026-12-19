@@ -5,6 +5,7 @@
  */
 const AppError = require('../utils/AppError');
 const productModel = require('../models/productModel');
+const listingModel = require('../models/listingModel');
 const taskService = require('../orchestration/taskService');
 
 function buildSearchResponse({ task, output, degraded }, page, limit) {
@@ -106,4 +107,13 @@ async function facets(req, res) {
   res.json({ success: true, data: await productModel.facets(category) });
 }
 
-module.exports = { keywordSearch, naturalSearch, categories, facets };
+/** GET /api/products/:id  - public product page */
+async function detail(req, res) {
+  const { id } = req.validated.params;
+  const product = await productModel.findPublished(id);
+  if (!product) throw AppError.notFound('This product does not exist or is no longer sold.');
+  const images = await listingModel.images(id);
+  res.json({ success: true, data: { product: { ...product, images: images.map((i) => i.url) } } });
+}
+
+module.exports = { keywordSearch, naturalSearch, categories, facets, detail };

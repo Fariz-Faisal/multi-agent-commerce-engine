@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { productApi } from '../api/endpoints';
+import { CategoryIcon } from '../components/ProductImage';
 import { AnnotatedQuery } from '../components/AnnotatedQuery';
 import { useAuth } from '../context/AuthContext';
 import { ButtonLink } from '../components/ui';
@@ -142,7 +143,7 @@ export default function Home() {
             {categories.map((c) => (
               <li key={c.slug} className="bg-surface">
                 <Link to={`/search?category=${c.slug}`} className="flex h-full items-center gap-4 p-5 hover:bg-paper">
-                  <img src={`/images/categories/${c.slug}.svg`} alt="" className="h-11 w-11 shrink-0" />
+                  <CategoryIcon slug={c.slug} className="h-11 w-11 shrink-0" />
                   <span>
                     <span className="block font-semibold">{c.name}</span>
                     <span className="block text-sm text-muted">

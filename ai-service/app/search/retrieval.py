@@ -42,7 +42,7 @@ PRODUCT_COLUMNS = """
 
 
 def retrieve(plan: SearchPlan) -> list[dict]:
-    conditions: list[str] = []
+    conditions: list[str] = ["p.status = 'published'"]  # drafts and removed listings stay hidden
     params: dict = {}
 
     if plan.category:
@@ -82,7 +82,7 @@ def retrieve(plan: SearchPlan) -> list[dict]:
     if plan.require_text and text_clauses:
         conditions.append("(" + " OR ".join(text_clauses) + ")")
 
-    where = ("WHERE " + " AND ".join(conditions)) if conditions else ""
+    where = "WHERE " + " AND ".join(conditions)
     sql = (
         f"SELECT {PRODUCT_COLUMNS} FROM products p JOIN categories c ON c.id = p.category_id "
         f"{where} ORDER BY p.id LIMIT {MAX_CANDIDATES}"

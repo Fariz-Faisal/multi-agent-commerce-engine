@@ -10,6 +10,7 @@ const { validate } = require('../middleware/validate');
 const { authenticateUser, optionalAuthentication } = require('../middleware/authenticate');
 const { searchLimiter } = require('../middleware/rateLimit');
 const schemas = require('../validators/searchSchemas');
+const { productIdParamSchema } = require('../validators/listingSchemas');
 
 const router = Router();
 const searchAuth = env.SEARCH_REQUIRES_LOGIN ? authenticateUser() : optionalAuthentication();
@@ -30,5 +31,7 @@ router.post(
   validate(schemas.naturalSearchBodySchema),
   controller.naturalSearch
 );
+// Keep last: matches any single path segment.
+router.get('/:id', validate(productIdParamSchema, 'params'), controller.detail);
 
 module.exports = router;

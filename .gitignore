@@ -9,6 +9,9 @@ venv/
 .env
 .env.local
 
+# Uploaded product images
+backend/uploads/
+
 # Build output
 dist/
 build/

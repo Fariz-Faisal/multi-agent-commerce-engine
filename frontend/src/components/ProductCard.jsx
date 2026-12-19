@@ -2,18 +2,9 @@
  * Search result card. Everything shown comes from the database row returned
  * by the search; the relevance block explains why the product ranked here.
  */
+import { Link } from 'react-router';
 import { formatPKR, keySpecs } from '../lib/format';
-
-const CATEGORY_TINT = {
-  smartphones: '#E6EEF9',
-  laptops: '#E7F0EE',
-  headphones: '#F4ECE0',
-  smartwatches: '#EDE8F6',
-  tablets: '#E8EDF2',
-  cameras: '#F3E9E7',
-  televisions: '#E5EBF0',
-  gaming: '#EAEFE3',
-};
+import { ProductImage } from './ProductImage';
 
 function ScoreBar({ score }) {
   if (score === null || score === undefined) return null;
@@ -35,8 +26,8 @@ export function ProductCard({ product, rank }) {
 
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong">
-      <div className="relative flex h-24 items-center justify-center sm:h-28" style={{ background: CATEGORY_TINT[product.category.slug] || '#ECEFF3' }}>
-        <img src={product.imageUrl} alt="" className="h-14 w-14 opacity-90 sm:h-16 sm:w-16" loading="lazy" />
+      <div className="relative">
+        <ProductImage src={product.imageUrl} category={product.category.slug} className="h-24 sm:h-28" />
         {rank !== undefined && (
           <span className="absolute left-3 top-3 rounded bg-surface/90 px-1.5 py-0.5 text-xs font-semibold text-ink-soft" title="Position in ranking">
             #{rank}
@@ -53,7 +44,9 @@ export function ProductCard({ product, rank }) {
             <span className="text-ink-soft">{product.brand}</span>
             <span className="text-muted">{product.category.name}</span>
           </p>
-          <h3 className="mt-0.5 text-[1.05rem] font-semibold leading-snug">{product.name}</h3>
+          <h3 className="mt-0.5 text-[1.05rem] font-semibold leading-snug">
+            <Link to={`/products/${product.id}`} className="hover:text-teal hover:underline">{product.name}</Link>
+          </h3>
         </div>
 
         {specs.length > 0 && (

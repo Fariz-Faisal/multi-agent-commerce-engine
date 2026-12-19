@@ -60,6 +60,9 @@ const env = {
   // linked to their account); true = only logged-in users may search.
   SEARCH_REQUIRES_LOGIN: process.env.SEARCH_REQUIRES_LOGIN === 'true',
 
+  // Uploaded product images (tests use a temporary folder)
+  UPLOAD_DIR: process.env.UPLOAD_DIR || path.resolve(__dirname, '../../uploads'),
+
   // Python AI service
   AI_SERVICE_URL: process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000',
   AI_SERVICE_KEY: process.env.AI_SERVICE_KEY || '',

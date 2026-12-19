@@ -6,7 +6,7 @@
 -- Roles (proposal: customers, sellers, administrators)
 INSERT INTO roles (name, description) VALUES
   ('customer', 'Shops on the platform: searches and browses products.'),
-  ('seller',   'Sells on the platform. Seller tools arrive with later modules.'),
+  ('seller',   'Sells on the platform: lists and manages products.'),
   ('admin',    'Administers the platform, users and AI agent monitoring.')
 ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description;
 

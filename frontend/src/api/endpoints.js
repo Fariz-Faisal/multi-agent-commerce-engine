@@ -22,6 +22,7 @@ export const userApi = {
 
 export const productApi = {
   categories: () => api('/products/categories'),
+  detail: (id) => api(`/products/${id}`),
   facets: (category) => api('/products/facets', { query: { category } }),
   /** Keyword search (GET). params: q, category, minPrice, maxPrice, brands[], features[], inStock, sort, page, limit */
   keywordSearch: (params, signal) => api('/products/search', { query: params, signal }),
@@ -29,7 +30,26 @@ export const productApi = {
   naturalSearch: (body, signal) => api('/products/search/natural', { method: 'POST', body, signal }),
 };
 
+/** Product Management (sellers: own listings, administrators: all) */
+export const listingApi = {
+  formOptions: () => api('/seller/products/form-options'),
+  list: (query) => api('/seller/products', { query }),
+  get: (id) => api(`/seller/products/${id}`),
+  create: (data) => api('/seller/products', { method: 'POST', body: data }),
+  update: (id, data) => api(`/seller/products/${id}`, { method: 'PUT', body: data }),
+  updateInventory: (id, data) => api(`/seller/products/${id}/inventory`, { method: 'PATCH', body: data }),
+  publish: (id) => api(`/seller/products/${id}/publish`, { method: 'POST' }),
+  unpublish: (id) => api(`/seller/products/${id}/unpublish`, { method: 'POST' }),
+  remove: (id) => api(`/seller/products/${id}`, { method: 'DELETE' }),
+  addImage: (id, file) => api(`/seller/products/${id}/images`, { method: 'POST', file }),
+  removeImage: (id, imageId) => api(`/seller/products/${id}/images/${imageId}`, { method: 'DELETE' }),
+  makeMainImage: (id, imageId) => api(`/seller/products/${id}/images/${imageId}/main`, { method: 'POST' }),
+};
+
 export const adminApi = {
+  createCategory: (data) => api('/admin/categories', { method: 'POST', body: data }),
+  updateCategory: (id, data) => api(`/admin/categories/${id}`, { method: 'PUT', body: data }),
+  deleteCategory: (id) => api(`/admin/categories/${id}`, { method: 'DELETE' }),
   users: (query) => api('/admin/users', { query }),
   userStats: () => api('/admin/users/stats'),
   setStatus: (id, status) => api(`/admin/users/${id}/status`, { method: 'PATCH', body: { status } }),

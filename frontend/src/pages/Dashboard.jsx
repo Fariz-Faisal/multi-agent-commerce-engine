@@ -23,9 +23,12 @@ function RoleSection({ role }) {
       <section className="rounded-lg border border-line bg-surface p-6">
         <h2 className="text-lg font-semibold">Seller account</h2>
         <p className="mt-1 text-ink-soft">
-          Your account is set up as a seller. Listing products, orders and sales analytics are part of later
-          modules of this project; for now you can use the same search tools as customers.
+          Add products, keep prices and stock up to date, and publish them to the catalogue.
         </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ButtonLink to="/seller/products">My products</ButtonLink>
+          <ButtonLink to="/seller/products/new" variant="secondary">Add a product</ButtonLink>
+        </div>
       </section>
     );
   }

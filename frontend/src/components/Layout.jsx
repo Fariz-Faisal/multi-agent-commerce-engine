@@ -21,6 +21,8 @@ export function Header() {
   const links = [
     { to: '/search', label: 'Search', show: true },
     { to: '/dashboard', label: 'Dashboard', show: Boolean(user) },
+    { to: '/seller/products', label: user?.role === 'admin' ? 'Products' : 'My products', show: user?.role === 'seller' || user?.role === 'admin' },
+    { to: '/admin/categories', label: 'Categories', show: user?.role === 'admin' },
     { to: '/admin/agents', label: 'Agent Monitor', show: user?.role === 'admin' },
     { to: '/admin/users', label: 'Users', show: user?.role === 'admin' },
   ].filter((l) => l.show);
