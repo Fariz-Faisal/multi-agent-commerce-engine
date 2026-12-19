@@ -18,7 +18,7 @@ export function AuthShell({ title, description, children, footer }) {
           </div>
           <div>
             <dt className="font-semibold text-agent-search">Sellers</dt>
-            <dd className="mt-0.5 text-ink-soft">The same search tools today; listing and analytics tools arrive in later modules.</dd>
+            <dd className="mt-0.5 text-ink-soft">List products, process orders and follow sales, stock and prices.</dd>
           </div>
           <div>
             <dt className="font-semibold text-ink">Administrators</dt>

@@ -5,7 +5,7 @@ import { Logo } from './Logo';
 import { ButtonLink, RoleBadge } from './ui';
 
 function navClass({ isActive }) {
-  return `rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
+  return `whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
     isActive ? 'text-ink bg-ink/5' : 'text-ink-soft hover:text-ink'
   }`;
 }
@@ -23,9 +23,14 @@ export function Header() {
     { to: '/assistant', label: 'Assistant', show: true },
     { to: '/dashboard', label: 'Dashboard', show: Boolean(user) },
     { to: '/seller/products', label: user?.role === 'admin' ? 'Products' : 'My products', show: user?.role === 'seller' || user?.role === 'admin' },
+    { to: '/orders', label: 'Orders', show: user?.role === 'customer' },
+    { to: '/cart', label: 'Cart', show: user?.role === 'customer' },
+    { to: '/seller/analytics', label: 'Seller centre', show: user?.role === 'seller' },
     { to: '/admin/categories', label: 'Categories', show: user?.role === 'admin' },
     { to: '/admin/agents', label: 'Agent Monitor', show: user?.role === 'admin' },
     { to: '/admin/users', label: 'Users', show: user?.role === 'admin' },
+    { to: '/admin/payments', label: 'Payments', show: user?.role === 'admin' },
+    { to: '/admin/fraud', label: 'Fraud', show: user?.role === 'admin' },
   ].filter((l) => l.show);
 
   async function handleLogout() {
@@ -40,7 +45,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="ml-4 hidden items-center gap-0.5 whitespace-nowrap lg:flex" aria-label="Main">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={navClass}>
               {l.label}
@@ -52,10 +57,10 @@ export function Header() {
           {user ? (
             <>
               <Link to="/profile" className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-ink/5">
-                <span className="text-sm font-semibold">{user.fullName}</span>
+                <span className="whitespace-nowrap text-sm font-semibold">{user.fullName}</span>
                 <RoleBadge role={user.role} />
               </Link>
-              <button onClick={handleLogout} className="rounded-md px-3 py-2 text-sm font-semibold text-ink-soft hover:text-ink">
+              <button onClick={handleLogout} className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold text-ink-soft hover:text-ink">
                 Log out
               </button>
             </>

@@ -173,7 +173,7 @@ class ShoppingAssistantAgent(BaseAgent):
             if not complete:
                 lines.append("None of them meets every wish, so the closest come first.")
             elif complete < len(results):
-                lines.append(f"{complete} of them meet(s) every wish; the others are close alternatives.")
+                lines.append(f"{complete} of them {'meets' if complete == 1 else 'meet'} every wish; the others are close alternatives.")
             top = page[0]
             line = f"My first suggestion is {top['name']} at {rupees(top['price'])}"
             if top["relevance"]["matched"]:

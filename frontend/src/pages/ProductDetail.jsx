@@ -1,16 +1,19 @@
 /** Public product page: pictures, price, availability and full specifications. */
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { productApi } from '../api/endpoints';
 import { ProductImage } from '../components/ProductImage';
-import { Alert, ButtonLink, EmptyState, Spinner } from '../components/ui';
+import { Alert, Button, ButtonLink, EmptyState, Spinner } from '../components/ui';
 import { Recommendations } from '../components/Recommendations';
 import { useAuth } from '../context/AuthContext';
 import { formatPKR, specRows } from '../lib/format';
+import { useStore } from '../prototype/store';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { addToCart } = useStore();
+  const navigate = useNavigate();
   const userId = user?.id;
   const [product, setProduct] = useState(null);
   const [error, setError] = useState(null);
@@ -97,7 +100,10 @@ export default function ProductDetail() {
               {product.features.map((f) => <li key={f} className="rounded bg-teal-tint px-2 py-0.5 text-sm text-teal-dark">{f}</li>)}
             </ul>
           )}
-          <ButtonLink to={`/assistant?product=${product.id}`} variant="secondary" className="mt-6">Ask the assistant about this product</ButtonLink>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {user?.role === 'customer' && <Button disabled={!product.isAvailable} onClick={() => { addToCart(product); navigate('/cart'); }}>Add to cart</Button>}
+            <ButtonLink to={`/assistant?product=${product.id}`} variant="secondary">Ask the assistant about this product</ButtonLink>
+          </div>
           {product.sellerName && <p className="mt-5 text-sm text-muted">Sold by {product.sellerName}</p>}
         </div>
       </div>

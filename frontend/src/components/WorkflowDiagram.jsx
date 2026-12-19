@@ -112,7 +112,7 @@ export function WorkflowDiagram({ steps, caption }) {
         <text x="796" y="252" fontSize="13.5" fill="var(--color-muted)">too few results{path?.relaxRounds ? ` (${path.relaxRounds}×)` : ''}</text>
         {/* review -> aggregator -> end */}
         <line x1={right('evaluate_results')} y1="160" x2={left('result_aggregator') - 2} y2="160" {...edgeStyle(on(path?.combined))} />
-        <text x="878" y="150" textAnchor="middle" fontSize="13.5" fill="var(--color-muted)">enough</text>
+        <text x="878" y="128" textAnchor="middle" fontSize="13.5" fill="var(--color-muted)">enough</text>
         <line x1={right('result_aggregator')} y1="160" x2={END_X - 11} y2="160" {...edgeStyle(on(path?.combined))} />
 
         {Object.entries(NODES).map(([id, node]) => (

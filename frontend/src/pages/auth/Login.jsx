@@ -72,7 +72,7 @@ export default function Login() {
       </form>
 
       {import.meta.env.DEV && (
-        <div className="mt-10 rounded-lg border border-dashed border-line-strong p-4 text-sm">
+        <div data-demo-accounts className="mt-10 rounded-lg border border-dashed border-line-strong p-4 text-sm">
           <p className="font-semibold">Demo accounts (development only)</p>
           <p className="mt-1 text-muted">Created by <code className="font-mono text-xs">npm run seed:demo-users</code>. Password: Demo12345</p>
           <ul className="mt-3 flex flex-wrap gap-2">
