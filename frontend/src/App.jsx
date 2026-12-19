@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { GuestOnlyRoute, ProtectedRoute } from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Search from './pages/Search';
+import Assistant from './pages/Assistant';
 import Dashboard from './pages/Dashboard';
 import Preferences from './pages/Preferences';
 import Profile from './pages/Profile';
@@ -22,7 +23,7 @@ import { Forbidden, NotFound } from './pages/StatusPages';
 
 /**
  * Routes
- *   public:         /, /search, /products/:id, /forgot-password, /reset-password
+ *   public:         /, /search, /assistant, /products/:id, /forgot-password, /reset-password
  *   guests only:    /login, /register
  *   logged in:      /dashboard, /profile, /preferences
  *   administrators: /admin/agents, /admin/agents/tasks/:id, /admin/users, /admin/categories
@@ -36,6 +37,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="search" element={<Search />} />
+            <Route path="assistant" element={<Assistant />} />
             <Route path="products/:id" element={<ProductDetail />} />
             <Route path="forgot-password" element={<ForgotPassword />} />
             <Route path="reset-password" element={<ResetPassword />} />

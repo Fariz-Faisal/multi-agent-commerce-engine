@@ -7,16 +7,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { agentApi } from '../../api/endpoints';
 import { AgentTimeline } from '../../components/AgentTimeline';
-import { WorkflowDiagram } from '../../components/WorkflowDiagram';
+import { TaskPath } from '../../components/TaskPath';
 import { Alert, Button, EmptyState, PageHeader, Pagination, Select, Spinner, StatusPill, TextInput } from '../../components/ui';
-import { AGENTS, formatMs, timeAgo } from '../../lib/format';
+import { AGENTS, formatMs, TASK_TYPE_LABEL, timeAgo } from '../../lib/format';
 
-const DEMO_QUERIES = [
-  'Show me gaming laptops under 200,000 with 16GB RAM',
-  'wireless headphones',
-  'apple laptop under 100000',
-  'samsng galxy',
-];
+const WORKFLOWS = {
+  product_search: {
+    examples: ['Show me gaming laptops under 200,000 with 16GB RAM', 'wireless headphones', 'apple laptop under 100000', 'samsng galxy'],
+    input: (text, mode) => ({ query: text, mode, limit: 10 }),
+  },
+  shopping_assistant: {
+    examples: ['Compare iPhone 16 and Galaxy S25', 'What is AMOLED?', 'Phone with a good camera', 'Show me a phone like the Pixel 9'],
+    input: (text) => ({ message: text }),
+  },
+  recommendations: { examples: [], input: () => ({}) },
+};
 
 function ServiceStatus({ status, onRefresh, refreshing }) {
   const ai = status?.aiService;
@@ -44,7 +49,9 @@ function ServiceStatus({ status, onRefresh, refreshing }) {
 }
 
 function RunTask({ onDone }) {
-  const [query, setQuery] = useState(DEMO_QUERIES[0]);
+  const [type, setType] = useState('product_search');
+  const [query, setQuery] = useState(WORKFLOWS.product_search.examples[0]);
+  const { examples, input } = WORKFLOWS[type];
   const [mode, setMode] = useState('auto');
   const [running, setRunning] = useState(false);
   const [task, setTask] = useState(null);
@@ -55,7 +62,7 @@ function RunTask({ onDone }) {
     setRunning(true);
     setError(null);
     try {
-      const res = await agentApi.submit('product_search', { query, mode, limit: 10 });
+      const res = await agentApi.submit(type, input(query, mode));
       setTask(res.data.task);
       onDone(res.data.task);
     } catch (err) {
@@ -70,25 +77,37 @@ function RunTask({ onDone }) {
   return (
     <section aria-labelledby="run-heading" className="rounded-lg border border-line bg-surface p-5">
       <h2 id="run-heading" className="text-lg font-semibold">Run a task</h2>
-      <p className="mt-1 text-sm text-muted">Sends a product search task to the Orchestrator and records every step.</p>
+      <p className="mt-1 text-sm text-muted">Sends a task to the agents and records every step.</p>
       <form onSubmit={run} className="mt-4 space-y-3">
-        <label htmlFor="task-query" className="sr-only">Search request</label>
-        <TextInput id="task-query" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={300} />
+        <label htmlFor="task-type" className="sr-only">Workflow</label>
+        <Select id="task-type" value={type} onChange={(e) => { setType(e.target.value); setQuery(WORKFLOWS[e.target.value].examples[0] || ''); }}>
+          {Object.keys(WORKFLOWS).map((key) => <option key={key} value={key}>{TASK_TYPE_LABEL[key]}</option>)}
+        </Select>
+        {examples.length > 0 ? (
+          <>
+            <label htmlFor="task-query" className="sr-only">Request</label>
+            <TextInput id="task-query" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={300} />
+          </>
+        ) : <p className="text-sm text-muted">Runs the recommendations for a visitor without history.</p>}
         <div className="flex flex-wrap gap-2">
-          {DEMO_QUERIES.map((q) => (
+          {examples.map((q) => (
             <button key={q} type="button" onClick={() => setQuery(q)} className={`rounded-full border px-2.5 py-0.5 text-xs ${query === q ? 'border-ink text-ink' : 'border-line-strong text-ink-soft hover:border-ink'}`}>
               {q}
             </button>
           ))}
         </div>
         <div className="flex gap-3">
-          <label htmlFor="task-mode" className="sr-only">Mode</label>
-          <Select id="task-mode" value={mode} onChange={(e) => setMode(e.target.value)} className="min-w-0 flex-1">
-            <option value="auto">Orchestrator decides</option>
-            <option value="natural">Force natural language</option>
-            <option value="keyword">Force keyword</option>
-          </Select>
-          <Button type="submit" loading={running} disabled={!query.trim()} className="shrink-0 whitespace-nowrap">Run task</Button>
+          {type === 'product_search' && (
+            <>
+              <label htmlFor="task-mode" className="sr-only">Mode</label>
+              <Select id="task-mode" value={mode} onChange={(e) => setMode(e.target.value)} className="min-w-0 flex-1">
+                <option value="auto">Orchestrator decides</option>
+                <option value="natural">Force natural language</option>
+                <option value="keyword">Force keyword</option>
+              </Select>
+            </>
+          )}
+          <Button type="submit" loading={running} disabled={examples.length > 0 && !query.trim()} className="shrink-0 whitespace-nowrap">Run task</Button>
         </div>
       </form>
 
@@ -156,14 +175,14 @@ function AgentsTable({ agents }) {
 }
 
 function TasksTable({ refreshKey }) {
-  const [filters, setFilters] = useState({ status: '', search: '', page: 1 });
+  const [filters, setFilters] = useState({ status: '', taskType: '', search: '', page: 1 });
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     agentApi
-      .tasks({ status: filters.status, search: filters.search, page: filters.page, pageSize: 15 })
+      .tasks({ status: filters.status, taskType: filters.taskType, search: filters.search, page: filters.page, pageSize: 15 })
       .then((r) => !cancelled && setData(r.data))
       .catch((e) => !cancelled && setError(e.message));
     return () => {
@@ -184,6 +203,11 @@ function TasksTable({ refreshKey }) {
             value={filters.search}
             onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
           />
+          <label htmlFor="task-type-filter" className="sr-only">Workflow</label>
+          <Select id="task-type-filter" className="h-9 w-auto" value={filters.taskType} onChange={(e) => setFilters({ ...filters, taskType: e.target.value, page: 1 })}>
+            <option value="">All workflows</option>
+            {Object.entries(TASK_TYPE_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </Select>
           <label htmlFor="task-status" className="sr-only">Status</label>
           <Select id="task-status" className="h-9 w-auto" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })}>
             <option value="">All statuses</option>
@@ -221,6 +245,7 @@ function TasksTable({ refreshKey }) {
                     <td className="px-4 py-3">
                       <Link to={`/admin/agents/tasks/${t.id}`} className="font-mono font-semibold text-teal hover:underline">#{t.id}</Link>
                       <p className="text-xs text-muted">{timeAgo(t.createdAt)}</p>
+                      <p className="text-xs text-muted">{TASK_TYPE_LABEL[t.taskType]}</p>
                     </td>
                     <td className="max-w-xs px-4 py-3">
                       <p className="truncate font-medium" title={t.requestText}>{t.requestText}</p>
@@ -286,7 +311,7 @@ export default function AgentMonitor() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <PageHeader
         title="Agent Monitor"
-        description="Every search is a task coordinated by LangGraph: the Orchestrator routes it between specialised agents, and every step is stored."
+        description="Every search, recommendation and chat message is a task coordinated by LangGraph: the Orchestrator routes it between specialised agents, and every step is stored."
       />
       {error && <Alert tone="error" className="mb-6">{error}</Alert>}
       <ServiceStatus status={status} onRefresh={() => { load(); setRefreshKey((k) => k + 1); }} refreshing={refreshing} />
@@ -296,14 +321,14 @@ export default function AgentMonitor() {
           <RunTask onDone={handleTaskDone} />
         </div>
         <section aria-labelledby="graph-heading" className="rounded-lg border border-line bg-surface p-5">
-          <h2 id="graph-heading" className="text-lg font-semibold">Product search workflow</h2>
+          <h2 id="graph-heading" className="text-lg font-semibold">{TASK_TYPE_LABEL[lastTask?.taskType || 'product_search']} workflow</h2>
           <p className="mt-1 text-sm text-muted">
             {lastTask
               ? `Highlighted: the path task #${lastTask.id} took through the LangGraph workflow.`
               : 'Run a task to highlight the path it takes through the LangGraph workflow.'}
           </p>
           <div className="mt-4">
-            <WorkflowDiagram steps={lastTask?.steps} />
+            <TaskPath taskType={lastTask?.taskType} steps={lastTask?.steps} />
           </div>
           {lastTask && (
             <div className="mt-6 border-t border-line pt-5">

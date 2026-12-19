@@ -166,11 +166,14 @@ class ShoppingAssistantAgent(BaseAgent):
             lines.append(f"Nothing in stock matches everything you asked for ({wanted}), so I widened the search. {changes}")
         else:
             lines.append(f"I found {len(results)} product(s) in stock for: {wanted}.")
-            if page[0]["relevance"]["unmatched"] and not offset:
-                lines.append("None of them meets every wish, so the closest come first.")
         if offset:
             lines.append(f"Here are numbers {offset + 1} to {offset + len(page)}.")
         else:
+            complete = sum(not p["relevance"]["unmatched"] for p in results)
+            if not complete:
+                lines.append("None of them meets every wish, so the closest come first.")
+            elif complete < len(results):
+                lines.append(f"{complete} of them meet(s) every wish; the others are close alternatives.")
             top = page[0]
             line = f"My first suggestion is {top['name']} at {rupees(top['price'])}"
             if top["relevance"]["matched"]:

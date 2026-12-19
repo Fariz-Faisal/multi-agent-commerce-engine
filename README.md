@@ -9,7 +9,7 @@ shopper's request, search the catalogue and explain why each product matched. Fo
 *"Show me gaming laptops under 200,000 with 16GB RAM"* becomes a category, a budget, a
 specification and a feature, and the results are ranked against them.
 
-No LLM is used: query understanding is rule-based, ranking uses TF-IDF, and every product
+No LLM is used: query and chat understanding are rule-based, ranking uses TF-IDF, and every product
 shown comes from the database.
 
 ## Features
@@ -20,7 +20,14 @@ shown comes from the database.
   is logged with its timing and shown to administrators in the Agent Monitor.
 - **Intelligent Product Search:** keyword and natural-language search, related terms, typo
   tolerance, filters, and automatic widening when too few products match.
-- **Fallback:** if the AI service is down, search falls back to a basic database search.
+- **Product Management:** sellers add, edit and remove listings with images, specifications, price
+  and stock. A listing stays a draft until its details are complete. Administrators manage categories.
+- **Smart Recommendations:** suggestions from browsing history, searches and saved preferences,
+  plus similar and related products, each with the reason it was chosen.
+- **AI Shopping Assistant:** a chat that collects requirements step by step, answers questions from
+  catalogue data, explains technical terms and compares products.
+- **Fallback:** if the AI service is down, search, recommendations and the assistant return basic
+  database results.
 
 ## Architecture
 
@@ -37,6 +44,11 @@ React (5173) ──> Express API (5000) ──> Python AI service (8000)
 | Product Search | Retrieves and ranks matching products |
 | Query Relaxation | Widens the search when too few products match |
 | Result Aggregator | Combines all agent outputs into one response |
+| Preference Analysis | Builds a customer profile from views, searches and saved preferences |
+| Recommendation | Ranks personal, similar and related products |
+| Dialogue Understanding | Works out what a chat message asks for, using the conversation so far |
+| Product Knowledge | Answers product questions, compares products and explains terms |
+| Shopping Assistant | Writes the chat reply and suggests the next step |
 
 | Layer | Technology |
 |---|---|
@@ -92,22 +104,25 @@ cd ai-service && python -m pytest     # virtual environment active, database see
 - [AI service and agents](docs/ai-service.md)
 - [Database](docs/database.md)
 
-## Current phase (P1 Mid)
+## Current phase (P1)
 
 | # | Module | Status |
 |---|---|---|
-| 1 | User Management | in progress |
-| 2 | AI Agent Coordination | in progress |
-| 3 | Intelligent Product Search | in progress |
+| 1 | User Management | implemented |
+| 2 | AI Agent Coordination | implemented |
+| 3 | Intelligent Product Search | implemented |
+| 4 | Product Management | implemented |
+| 5 | Smart Recommendations | implemented (purchase history starts with Module 7) |
+| 6 | AI Shopping Assistant | implemented |
 
-Modules 4–12 are planned for later phases and are not implemented.
+Modules 7–12 are planned for later phases and are not implemented.
 
 ## Repository layout
 
 ```
 database/     PostgreSQL migrations and seed data
 backend/      Node.js + Express API (primary backend)
-ai-service/   Python service: LangGraph orchestration, search agents
+ai-service/   Python service: LangGraph orchestration and agents
 frontend/     React + Tailwind interface
 docs/         Architecture, database, API and setup documentation
 postman/      Postman collection for API testing
@@ -120,5 +135,6 @@ postman/      Postman collection for API testing
 - [x] Step 3 — Python AI service (LangGraph agents, search) → see [docs/ai-service.md](docs/ai-service.md)
 - [x] Step 4 — Agent task lifecycle, search API and fallback → see [docs/api.md](docs/api.md)
 - [x] Step 5 — React + Tailwind frontend → see [docs/setup.md](docs/setup.md) (Section 9: demonstration script)
+- [x] Product Management, Smart Recommendations and AI Shopping Assistant (Modules 4–6)
 - [ ] Step 6 — Tests and Postman collection
 - [ ] Step 7 — Full documentation and run guide

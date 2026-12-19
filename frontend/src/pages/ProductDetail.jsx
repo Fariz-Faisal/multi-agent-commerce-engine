@@ -97,6 +97,7 @@ export default function ProductDetail() {
               {product.features.map((f) => <li key={f} className="rounded bg-teal-tint px-2 py-0.5 text-sm text-teal-dark">{f}</li>)}
             </ul>
           )}
+          <ButtonLink to={`/assistant?product=${product.id}`} variant="secondary" className="mt-6">Ask the assistant about this product</ButtonLink>
           {product.sellerName && <p className="mt-5 text-sm text-muted">Sold by {product.sellerName}</p>}
         </div>
       </div>

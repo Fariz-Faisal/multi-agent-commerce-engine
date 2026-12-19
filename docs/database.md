@@ -1,10 +1,10 @@
 # Database Design (PostgreSQL)
 
-Multi-Agent Intelligent Commerce Engine — Phase 1 (Modules 1–3)
+Multi-Agent Intelligent Commerce Engine — Phase 1 (Modules 1–6)
 
 ## 1. Overview
 
-The database contains only the structures needed for the three modules in this phase.
+The database contains only the structures needed for the modules built so far.
 Future modules add their own tables and reference these ones; no existing table needs
 to be redesigned.
 
@@ -13,6 +13,9 @@ to be redesigned.
 | `001_users_roles_auth.sql` | User Management | `roles`, `users`, `password_reset_tokens` |
 | `002_products_search.sql` | Intelligent Product Search | `categories`, `products`, `search_synonyms` |
 | `003_agent_coordination.sql` | AI Agent Coordination | `agents`, `agent_tasks`, `agent_task_steps` |
+| `004_product_management.sql` | Product Management | `product_images`, new column `products.status` |
+| `005_recommendations.sql` | Smart Recommendations | `user_interactions`, `user_preferences` |
+| `006_shopping_assistant.sql` | AI Shopping Assistant | `chat_conversations`, `chat_messages` |
 
 A `schema_migrations` table is created automatically by `npm run db:migrate` to record which
 migration files have been applied.
@@ -29,7 +32,7 @@ migration files have been applied.
                │ 0..1
                └───────────* products *───1 categories 1───* search_synonyms
                           (seller_id, nullable                (category_slug,
-                           until Module 4)                     optional)
+                           seed products)                      optional)
 ```
 
 ## 3. Tables
@@ -118,13 +121,30 @@ Constraint: a task cannot be `COMPLETED` or `FAILED` without a `completed_at` ti
 `RESULT_COMBINED`, `TASK_COMPLETED`, `TASK_FAILED`), the agent, its input/output and its timing.
 `(task_id, step_order)` is unique, so the timeline order is guaranteed.
 
+### Module 4 — Product Management
+
+**products.status** — `draft`, `published` or `archived`. Only published products are visible to
+customers and agents. **product_images** — uploaded pictures of a product in display order; the files
+are stored in `backend/uploads/`.
+
+### Module 5 — Smart Recommendations
+
+**user_interactions** — products a customer viewed (and, from Module 7, purchased).
+**user_preferences** — chosen categories, brands and highest price. `history_since` is the moment
+the customer last cleared their history; older searches are ignored.
+
+### Module 6 — AI Shopping Assistant
+
+**chat_conversations** — `user_id` is NULL for guests, whose conversation is found by its random id
+only. `context` holds the conversation memory (requirements, products shown).
+**chat_messages** — messages with `role` `user` or `assistant`; `payload` holds the products,
+comparison and quick replies, and `task_id` the agent task that produced the answer.
+
 ## 4. Future integration
 
 | Future module | How it connects |
 |---|---|
-| 4. Product Management | uses `products.seller_id`; adds product images / audit tables |
-| 5. Smart Recommendations | new `user_interactions` table referencing `users` and `products`; new agent row |
-| 7. Order Management | `orders`, `order_items` referencing `users` and `products` |
+| 7. Order Management | `orders`, `order_items` referencing `users` and `products`; adds `purchase` rows to `user_interactions` |
 | 8. Fraud Detection | `fraud_assessments` referencing orders; new agent row |
 | 9–12. Forecasting, Analytics, Inventory, Pricing | tables referencing `products`; each new agent registered in `agents` and logged through `agent_tasks` |
 

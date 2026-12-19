@@ -39,6 +39,13 @@ export const recommendationApi = {
   clearHistory: () => api('/recommendations/history', { method: 'DELETE' }),
 };
 
+export const assistantApi = {
+  send: (body) => api('/assistant/messages', { method: 'POST', body }),
+  conversations: () => api('/assistant/conversations'),
+  conversation: (id) => api(`/assistant/conversations/${id}`),
+  remove: (id) => api(`/assistant/conversations/${id}`, { method: 'DELETE' }),
+};
+
 /** Product Management (sellers: own listings, administrators: all) */
 export const listingApi = {
   formOptions: () => api('/seller/products/form-options'),

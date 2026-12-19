@@ -176,6 +176,8 @@ export default function ProductForm() {
       .then((r) => {
         setProduct(r.data.product);
         setForm(toForm(r.data.product));
+        // The message belongs to this visit only, not to a later reload.
+        if (location.state) navigate(location.pathname, { replace: true, state: null });
         // Arriving from a first save that could not be published: mark what is missing.
         if (location.state?.message?.tone === 'warning') setErrors(errorMap({ details: r.data.product.publishIssues }));
       })

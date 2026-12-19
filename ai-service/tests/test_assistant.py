@@ -106,6 +106,12 @@ def test_good_camera_means_a_phone_wish_not_a_camera():
     assert Chat().say("camera for vlogging")["products"][0]["category"]["slug"] == "cameras"
 
 
+def test_reply_says_when_products_miss_a_wish():
+    out = Chat().say("gaming laptop under 200000 with 16gb ram")
+    assert any(p["relevance"]["unmatched"] for p in out["products"])
+    assert "close alternatives" in out["reply"]
+
+
 def test_impossible_budget_is_answered_honestly():
     out = Chat().say("laptop under 5000")
     assert "nothing in stock" in out["reply"]

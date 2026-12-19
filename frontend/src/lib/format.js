@@ -46,8 +46,17 @@ export const AGENTS = {
   result_aggregator: { name: 'Result Aggregator', color: 'var(--color-agent-aggregator)', short: 'RA' },
   preference_analysis: { name: 'Preference Analysis', color: 'var(--color-agent-preference)', short: 'PA' },
   recommendation: { name: 'Recommendation', color: 'var(--color-agent-recommend)', short: 'RC' },
+  dialogue_understanding: { name: 'Dialogue Understanding', color: 'var(--color-agent-dialogue)', short: 'DU' },
+  product_knowledge: { name: 'Product Knowledge', color: 'var(--color-agent-knowledge)', short: 'PK' },
+  shopping_assistant: { name: 'Shopping Assistant', color: 'var(--color-agent-assistant)', short: 'SA' },
 };
 export const SYSTEM_AGENT = { name: 'Express API', color: 'var(--color-agent-system)', short: 'API' };
+
+export const TASK_TYPE_LABEL = {
+  product_search: 'Intelligent Product Search',
+  recommendations: 'Smart Recommendations',
+  shopping_assistant: 'AI Shopping Assistant',
+};
 
 export function agentMeta(key) {
   return (key && AGENTS[key]) || SYSTEM_AGENT;

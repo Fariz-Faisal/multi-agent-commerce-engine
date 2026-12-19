@@ -20,6 +20,7 @@ export function Header() {
 
   const links = [
     { to: '/search', label: 'Search', show: true },
+    { to: '/assistant', label: 'Assistant', show: true },
     { to: '/dashboard', label: 'Dashboard', show: Boolean(user) },
     { to: '/seller/products', label: user?.role === 'admin' ? 'Products' : 'My products', show: user?.role === 'seller' || user?.role === 'admin' },
     { to: '/admin/categories', label: 'Categories', show: user?.role === 'admin' },
@@ -39,7 +40,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Main">
+        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} className={navClass}>
               {l.label}
@@ -47,7 +48,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-3 md:flex">
+        <div className="ml-auto hidden items-center gap-3 lg:flex">
           {user ? (
             <>
               <Link to="/profile" className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-ink/5">
@@ -67,7 +68,7 @@ export function Header() {
         </div>
 
         <button
-          className="ml-auto rounded-md p-2 md:hidden"
+          className="ml-auto rounded-md p-2 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -80,7 +81,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-paper px-4 pb-4 md:hidden">
+        <div id="mobile-menu" className="border-t border-line bg-paper px-4 pb-4 lg:hidden">
           <nav className="flex flex-col gap-1 pt-3" aria-label="Mobile">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} className={navClass}>{l.label}</NavLink>
