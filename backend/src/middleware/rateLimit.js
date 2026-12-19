@@ -45,4 +45,11 @@ const recommendationLimiter = limiter({
   message: 'Too many requests. Please wait a moment.',
 });
 
-module.exports = { authLimiter, passwordResetLimiter, searchLimiter, recommendationLimiter };
+/** Shopping assistant: 30 messages per minute per IP. */
+const assistantLimiter = limiter({
+  windowMinutes: 1,
+  max: 30,
+  message: 'You are sending messages very quickly. Please wait a moment.',
+});
+
+module.exports = { authLimiter, passwordResetLimiter, searchLimiter, recommendationLimiter, assistantLimiter };

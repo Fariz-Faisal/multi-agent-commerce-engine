@@ -5,22 +5,26 @@ plus the full execution trace.
 This module also creates the default registry:
   agents:    orchestrator, query_understanding, product_search,
              query_relaxation, result_aggregator
-             preference_analysis, recommendation
-  workflows: product_search, recommendations
+             preference_analysis, recommendation,
+             dialogue_understanding, product_knowledge, shopping_assistant
+  workflows: product_search, recommendations, shopping_assistant
 """
 from __future__ import annotations
 
 import time
 
 from app.agents.base import AgentExecutionError
+from app.agents.dialogue_understanding import DialogueUnderstandingAgent
 from app.agents.orchestrator import OrchestratorAgent, ResultEvaluator
+from app.agents.product_knowledge import ProductKnowledgeAgent
 from app.agents.product_search import ProductSearchAgent
 from app.agents.preference_analysis import PreferenceAnalysisAgent
 from app.agents.query_relaxation import QueryRelaxationAgent
 from app.agents.query_understanding import QueryUnderstandingAgent
 from app.agents.recommendation import RecommendationAgent
 from app.agents.result_aggregator import ResultAggregatorAgent
-from app.orchestration.graph import build_product_search_graph, build_recommendation_graph
+from app.agents.shopping_assistant import ShoppingAssistantAgent
+from app.orchestration.graph import build_assistant_graph, build_product_search_graph, build_recommendation_graph
 from app.orchestration.registry import AgentRegistry, WorkflowDefinition
 from app.orchestration.trace import TraceRecorder
 
@@ -42,6 +46,9 @@ def build_default_registry() -> AgentRegistry:
         ResultAggregatorAgent(),
         PreferenceAnalysisAgent(),
         RecommendationAgent(),
+        DialogueUnderstandingAgent(),
+        ProductKnowledgeAgent(),
+        ShoppingAssistantAgent(),
     ):
         registry.register_agent(agent)
     registry.result_evaluator = ResultEvaluator()
@@ -64,6 +71,17 @@ def build_default_registry() -> AgentRegistry:
             builder=build_recommendation_graph,
             agents=["orchestrator", "preference_analysis", "recommendation", "result_aggregator"],
             primary_agent="recommendation",
+        )
+    )
+    registry.register_workflow(
+        WorkflowDefinition(
+            task_type="shopping_assistant",
+            name="AI Shopping Assistant",
+            description="Understand a chat message, let the right agents find, compare or explain products, and write the reply.",
+            builder=build_assistant_graph,
+            agents=["dialogue_understanding", "orchestrator", "product_search", "query_relaxation", "preference_analysis",
+                    "recommendation", "product_knowledge", "shopping_assistant"],
+            primary_agent="shopping_assistant",
         )
     )
     # Future modules register further workflows here.

@@ -77,6 +77,27 @@ class RecommendationInput(BaseModel):
         return self
 
 
+class AssistantContext(BaseModel):
+    """Conversation memory. Produced by this service, stored by Express, sent back unchanged."""
+    model_config = ConfigDict(extra="ignore")
+
+    requirements: dict | None = None
+    shown: list[int] = Field(default_factory=list, max_length=24)
+    focus: int | None = None
+    offset: int = Field(default=0, ge=0)
+    asked: str | None = None
+    open_budget: bool = False
+
+
+class AssistantInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    message: str = Field(min_length=1, max_length=500)
+    context: AssistantContext = Field(default_factory=AssistantContext)
+    product_id: int | None = Field(default=None, ge=1)
+    signals: CustomerSignals = Field(default_factory=CustomerSignals)
+
+
 class WorkflowRunRequest(BaseModel):
     task_id: int | None = None
     task_type: str = Field(pattern=r"^[a-z][a-z0-9_]*$", max_length=60)
@@ -87,4 +108,5 @@ class WorkflowRunRequest(BaseModel):
 TASK_INPUT_SCHEMAS: dict[str, type[BaseModel]] = {
     "product_search": ProductSearchInput,
     "recommendations": RecommendationInput,
+    "shopping_assistant": AssistantInput,
 }

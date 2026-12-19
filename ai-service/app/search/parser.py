@@ -106,7 +106,7 @@ class QueryParser:
         text = self._extract_price(text, req)
         text = self._extract_specs(text, req)
         self._extract_terms(text, req)
-        self._describe(req)
+        self.describe(req)
         return req
 
     # ------------------------------------------------------------------
@@ -248,7 +248,7 @@ class QueryParser:
     # ------------------------------------------------------------------
     # Step 5: human-readable explanation of what was understood
     # ------------------------------------------------------------------
-    def _describe(self, req: Requirements) -> None:
+    def describe(self, req: Requirements) -> None:
         out = req.interpretations
         if req.category:
             out.append(f"Category: {self.vocab.categories.get(req.category, req.category)}")

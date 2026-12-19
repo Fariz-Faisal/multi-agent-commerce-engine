@@ -12,7 +12,7 @@ def test_health(client):
     assert res.status_code == 200
     body = res.json()
     assert body["database"] == "up"
-    assert {"product_search", "recommendations"} <= set(body["workflows"])
+    assert {"product_search", "recommendations", "shopping_assistant"} == set(body["workflows"])
     assert body["tfidf_vocabulary_size"] > 0
 
 
@@ -26,7 +26,8 @@ def test_agents_endpoint_lists_agents_and_graph(client, auth_headers):
     body = client.get("/agents", headers=auth_headers).json()
     keys = {a["key"] for a in body["agents"]}
     assert {"orchestrator", "query_understanding", "product_search", "query_relaxation", "result_aggregator",
-            "preference_analysis", "recommendation"} <= keys
+            "preference_analysis", "recommendation", "dialogue_understanding", "product_knowledge",
+            "shopping_assistant"} == keys
     assert all(a["technique"] for a in body["agents"])
     workflow = body["workflows"][0]
     assert workflow["task_type"] == "product_search"

@@ -52,7 +52,19 @@ INSERT INTO agents (agent_key, name, description, module, version) VALUES
   ('recommendation',
    'Recommendation Agent',
    'Ranks products for a customer, and finds similar and related products, with the reason for every suggestion.',
-   'Smart Recommendations', '1.0.0')
+   'Smart Recommendations', '1.0.0'),
+  ('dialogue_understanding',
+   'Dialogue Understanding Agent',
+   'Works out what a chat message asks for, using the requirements and products mentioned earlier in the conversation.',
+   'AI Shopping Assistant', '1.0.0'),
+  ('product_knowledge',
+   'Product Knowledge Agent',
+   'Answers questions about products from catalogue data, compares products and explains technical terms.',
+   'AI Shopping Assistant', '1.0.0'),
+  ('shopping_assistant',
+   'Shopping Assistant Agent',
+   'Writes the chat reply from the other agents'' results and guides the customer to the next step.',
+   'AI Shopping Assistant', '1.0.0')
 ON CONFLICT (agent_key) DO UPDATE SET
   name = EXCLUDED.name, description = EXCLUDED.description,
   module = EXCLUDED.module, version = EXCLUDED.version;
