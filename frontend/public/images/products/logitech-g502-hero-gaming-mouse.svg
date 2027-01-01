@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Logitech G502 HERO Gaming Mouse">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#f9f6ff"/><stop offset="1" stop-color="#ede4ff"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="rgb" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+    <ellipse cx="400" cy="520" rx="170" ry="20" fill="url(#floor)"/>
+    <path d="M400 110 C520 110 540 250 530 380 C520 480 470 510 400 510 C330 510 280 480 270 380 C260 250 280 110 400 110 Z" fill="#23272f"/>
+    <path d="M400 110 C520 110 540 250 530 380 C520 480 470 510 400 510 C330 510 280 480 270 380 C260 250 280 110 400 110 Z" fill="url(#gloss)"/>
+    <path d="M400 110 V250" stroke="#65686d" stroke-width="4"/>
+    <rect x="388" y="150" width="24" height="60" rx="12" fill="#4f5259"/>
+    <path d="M320 420 Q400 460 480 420" stroke="url(#rgb)" stroke-width="10" fill="none" stroke-linecap="round"/>
+</svg>

@@ -9,7 +9,8 @@ import { productApi } from '../api/endpoints';
 import { AnnotatedQuery } from '../components/AnnotatedQuery';
 import { FilterPanel } from '../components/FilterPanel';
 import { ProductCard } from '../components/ProductCard';
-import { Alert, EmptyState, Pagination, Select, Spinner } from '../components/ui';
+import { AgentsWorking } from '../components/AgentsWorking';
+import { Alert, EmptyState, Pagination, Select } from '../components/ui';
 import { AGENTS, formatMs } from '../lib/format';
 
 const PAGE_SIZE = 24;
@@ -289,14 +290,11 @@ export default function Search() {
             </EmptyState>
           )}
 
-          {loading && !result && (
-            <div className="flex items-center gap-3 py-16 text-muted" role="status">
-              <Spinner /> Searching the catalogue
-            </div>
-          )}
+          {loading && !result && <AgentsWorking />}
 
           {result && (
-            <div className={loading ? 'opacity-50 transition-opacity' : ''}>
+            <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
+              {loading && <AgentsWorking compact />}
               <Understanding data={result} mode={state.mode} />
 
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
@@ -322,9 +320,9 @@ export default function Search() {
                 </EmptyState>
               ) : (
                 <>
-                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <ul key={`${result.taskId}-${result.page}`} className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {result.results.map((p, i) => (
-                      <li key={p.id}>
+                      <li key={p.id} style={{ '--i': Math.min(i, 8) }}>
                         <ProductCard product={p} rank={state.sort === 'relevance' ? (result.page - 1) * PAGE_SIZE + i + 1 : undefined} />
                       </li>
                     ))}

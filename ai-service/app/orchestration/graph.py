@@ -26,7 +26,9 @@ from __future__ import annotations
 
 from langgraph.graph import END, START, StateGraph
 
-from app.orchestration.state import SearchState
+from app.agents.recommendation_flow import RecommendationAggregator, RecommendationRouter
+from app.agents.shopping_assistant import AssistantResultEvaluator, AssistantRouter
+from app.orchestration.state import AssistantState, RecommendationState, SearchState
 
 
 def build_product_search_graph(registry):
@@ -55,4 +57,63 @@ def build_product_search_graph(registry):
     graph.add_edge("query_relaxation", "product_search")
     graph.add_edge("result_aggregator", END)
 
+    return graph.compile()
+
+
+def build_recommendation_graph(registry):
+    """
+    START -> [orchestrator] --personal--> [preference_analysis] --> [recommendation] -> [result_aggregator] -> END
+                    |                                                     ^
+                    +--similar (a product is given)-----------------------+
+    """
+    graph = StateGraph(RecommendationState)
+    graph.add_node("orchestrator", RecommendationRouter())
+    graph.add_node("preference_analysis", registry.agent("preference_analysis"))
+    graph.add_node("recommendation", registry.agent("recommendation"))
+    graph.add_node("result_aggregator", RecommendationAggregator())
+
+    graph.add_edge(START, "orchestrator")
+    graph.add_conditional_edges(
+        "orchestrator",
+        lambda state: state["next"],
+        {"personal": "preference_analysis", "similar": "recommendation"},
+    )
+    graph.add_edge("preference_analysis", "recommendation")
+    graph.add_edge("recommendation", "result_aggregator")
+    graph.add_edge("result_aggregator", END)
+    return graph.compile()
+
+
+def build_assistant_graph(registry):
+    """
+    START -> [dialogue_understanding] -> [orchestrator] routes by intent:
+      find               -> [product_search] <-> [evaluate_results / query_relaxation]
+      similar            -> [recommendation]
+      recommend          -> [preference_analysis] -> [recommendation]
+      question, compare, explain -> [product_knowledge]
+      anything else      -> (no further agent needed)
+    every route ends in [shopping_assistant] -> END
+    """
+    graph = StateGraph(AssistantState)
+    for key in ("dialogue_understanding", "product_search", "query_relaxation", "preference_analysis",
+                "recommendation", "product_knowledge", "shopping_assistant"):
+        graph.add_node(key, registry.agent(key))
+    graph.add_node("orchestrator", AssistantRouter())
+    graph.add_node("evaluate_results", AssistantResultEvaluator())
+
+    graph.add_edge(START, "dialogue_understanding")
+    graph.add_edge("dialogue_understanding", "orchestrator")
+    targets = ("product_search", "recommendation", "preference_analysis", "product_knowledge", "shopping_assistant")
+    graph.add_conditional_edges("orchestrator", lambda state: state["next"], {t: t for t in targets})
+    graph.add_edge("product_search", "evaluate_results")
+    graph.add_conditional_edges(
+        "evaluate_results",
+        lambda state: state["next"],
+        {"relax": "query_relaxation", "done": "shopping_assistant"},
+    )
+    graph.add_edge("query_relaxation", "product_search")
+    graph.add_edge("preference_analysis", "recommendation")
+    graph.add_edge("recommendation", "shopping_assistant")
+    graph.add_edge("product_knowledge", "shopping_assistant")
+    graph.add_edge("shopping_assistant", END)
     return graph.compile()

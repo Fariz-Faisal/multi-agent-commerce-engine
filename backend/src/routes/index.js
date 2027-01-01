@@ -1,9 +1,12 @@
 /**
  * API route registry. Each module mounts its own router here.
  *
- * Phase 1 (current):  auth, users, admin  (Module 1: User Management)
+ * P1 Mid:              auth, users, admin  (Module 1: User Management)
  *                     agents              (Module 2: AI Agent Coordination)
  *                     products            (Module 3: Intelligent Product Search)
+ * P1 Final:           seller/products     (Module 4: Product Management)
+ *                     recommendations     (Module 5: Smart Recommendations)
+ *                     assistant           (Module 6: AI Shopping Assistant)
  * Future modules add one line each, e.g. router.use('/orders', orderRoutes).
  */
 const { Router } = require('express');
@@ -13,6 +16,9 @@ const userRoutes = require('./userRoutes');
 const adminRoutes = require('./adminRoutes');
 const productRoutes = require('./productRoutes');
 const agentRoutes = require('./agentRoutes');
+const listingRoutes = require('./listingRoutes');
+const recommendationRoutes = require('./recommendationRoutes');
+const assistantRoutes = require('./assistantRoutes');
 
 const router = Router();
 
@@ -34,5 +40,8 @@ router.use('/users', userRoutes);
 router.use('/admin', adminRoutes);
 router.use('/products', productRoutes);
 router.use('/agents', agentRoutes);
+router.use('/seller/products', listingRoutes);
+router.use('/recommendations', recommendationRoutes);
+router.use('/assistant', assistantRoutes);
 
 module.exports = router;

@@ -317,3 +317,64 @@ Returns tasks without their full output, plus `resultSummary: { total, message }
 
 ### `GET /agents/tasks/:id/steps`
 `{ taskId, status, steps: [...] }` — only the execution log.
+
+---
+
+## Module 4 — Product Management  *(seller: own products, admin: all)*
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /seller/products/form-options` | categories with their specification fields |
+| `GET /seller/products?status=&search=&page=&pageSize=` | list; `status` is `draft` or `published` |
+| `POST /seller/products` | create a draft → `201` |
+| `GET /seller/products/:id` · `PUT /seller/products/:id` | read / replace the details |
+| `PATCH /seller/products/:id/inventory` | any of `price`, `stockQuantity`, `isAvailable` |
+| `POST /seller/products/:id/publish` · `/unpublish` | publishing returns `422` with the missing details |
+| `DELETE /seller/products/:id` | remove the listing |
+| `POST /seller/products/:id/images` | body is the image itself (`Content-Type: image/png`, `image/jpeg` or `image/webp`), 4 MB, up to 6 |
+| `POST /seller/products/:id/images/:imageId/main` · `DELETE /seller/products/:id/images/:imageId` | choose the main image / delete one |
+| `POST /admin/categories` · `PUT` / `DELETE /admin/categories/:id` | *(admin)* body `{ name, description }` |
+| `GET /products/:id` | public product page; `404` for drafts and removed products |
+
+```json
+{ "name": "Nimbus Book 14", "category": "laptops", "brand": "Nimbus", "price": 185000,
+  "description": "A light laptop with a fast screen.", "features": ["gaming"],
+  "specifications": { "ram_gb": 16, "storage_gb": 512 }, "stockQuantity": 5, "isAvailable": true }
+```
+
+Publishing needs a brand, a description of at least 20 characters and at least two specifications.
+
+## Module 5 — Smart Recommendations
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /recommendations?limit=8` | personal for logged-in customers, a general selection for guests |
+| `GET /products/:id/similar?limit=8` | `results` (similar) and `related` (goes well with it) |
+| `POST /products/:id/view` | *(logged in)* record a product view |
+| `GET /recommendations/preferences` · `PUT` | *(logged in)* `{ categories, brands, maxPrice }` |
+| `DELETE /recommendations/history` | *(logged in)* forget views and earlier searches |
+
+Each product carries its reasons in `relevance.matched`. `degraded: true` means the AI service was not available.
+
+## Module 6 — AI Shopping Assistant
+
+### `POST /assistant/messages`
+Guests may chat. Limit: 30 messages per minute. Leave out `conversationId` to start a conversation;
+`productId` is the product page from which the chat was opened.
+```json
+{ "message": "compare iphone 16 and galaxy s25", "conversationId": "0b6f…", "productId": 21 }
+```
+`201`:
+```json
+{ "success": true, "data": { "conversationId": "0b6f…", "message": {
+  "id": 12, "role": "assistant", "content": "What speaks for each of them: …", "intent": "compare",
+  "products": [], "comparison": { "products": [], "rows": [{ "label": "RAM", "values": ["8 GB", "12 GB"], "different": true }] },
+  "quickReplies": ["Tell me about the first one"], "degraded": false } } }
+```
+Errors: `404` unknown conversation or one of another account, `422` invalid message, `502` the assistant failed.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /assistant/conversations` | *(logged in)* the latest 20 conversations |
+| `GET /assistant/conversations/:id` | the conversation with its messages |
+| `DELETE /assistant/conversations/:id` | *(logged in)* delete it |

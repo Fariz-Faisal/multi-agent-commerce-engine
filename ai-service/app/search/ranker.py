@@ -30,6 +30,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from app import db
+from app.search.retrieval import PRODUCT_COLUMNS
 
 WEIGHTS = {"spec": 2.0, "feature": 1.5, "color": 1.0, "category": 2.0, "brand": 2.0, "price_intent": 1.0}
 
@@ -70,6 +71,7 @@ class TfidfIndex:
         self.word_matrix = None
         self.char_matrix = None
         self.row_by_id: dict[int, int] = {}
+        self.rows: list[dict] = []  # published products, same order as the matrix rows
 
     @staticmethod
     def document(row: dict) -> str:
@@ -94,8 +96,8 @@ class TfidfIndex:
             if signature == self._signature:
                 return
             rows = db.fetch_all(
-                "SELECT p.id, p.name, p.brand, p.description, p.features, p.specifications, "
-                "c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id ORDER BY p.id"
+                f"SELECT {PRODUCT_COLUMNS} FROM products p JOIN categories c ON c.id = p.category_id "
+                "WHERE p.status = 'published' ORDER BY p.id"
             )
             docs = [self.document(r) for r in rows]
             self.word_vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, stop_words="english")
@@ -103,16 +105,23 @@ class TfidfIndex:
             self.word_matrix = self.word_vectorizer.fit_transform(docs)
             self.char_matrix = self.char_vectorizer.fit_transform(docs)
             self.row_by_id = {r["id"]: i for i, r in enumerate(rows)}
+            self.rows = rows
             self._signature = signature
 
     def similarity(self, query_text: str, product_ids: list[int]) -> np.ndarray:
         self.ensure_fresh()
         if not product_ids:
             return np.array([])
-        rows = [self.row_by_id[pid] for pid in product_ids]
-        word = cosine_similarity(self.word_vectorizer.transform([query_text]), self.word_matrix[rows]).ravel()
-        char = cosine_similarity(self.char_vectorizer.transform([query_text]), self.char_matrix[rows]).ravel()
-        return 0.7 * word + 0.3 * char
+        word = cosine_similarity(self.word_vectorizer.transform([query_text]), self.word_matrix).ravel()
+        char = cosine_similarity(self.char_vectorizer.transform([query_text]), self.char_matrix).ravel()
+        scores = 0.7 * word + 0.3 * char
+        # A product unpublished a moment ago is no longer indexed: no text similarity.
+        return np.array([scores[self.row_by_id[pid]] if pid in self.row_by_id else 0.0 for pid in product_ids])
+
+    def product_similarity(self, product_id: int) -> np.ndarray:
+        """Cosine similarity of one product to every row of `rows`."""
+        row = self.row_by_id[product_id]
+        return cosine_similarity(self.word_matrix[row], self.word_matrix).ravel()
 
     @property
     def vocabulary_size(self) -> int:
@@ -236,7 +245,8 @@ def rank(candidates: list[dict], query_text: str, checks: list[dict], price_inte
     return df.reset_index(drop=True)
 
 
-def to_result(row: pd.Series) -> dict:
+def product_dict(row) -> dict:
+    """A product as the API returns it."""
     return {
         "id": int(row["id"]),
         "name": row["name"],
@@ -251,6 +261,12 @@ def to_result(row: pd.Series) -> dict:
         "stockQuantity": int(row["stock_quantity"]),
         "isAvailable": bool(row["is_available"]),
         "imageUrl": row["image_url"],
+    }
+
+
+def to_result(row: pd.Series) -> dict:
+    return {
+        **product_dict(row),
         "relevance": {
             "score": round(float(row["relevance"]) * 100, 1),
             "textSimilarity": round(float(row["text_similarity"]), 4),

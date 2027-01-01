@@ -30,6 +30,14 @@ async function runSqlSeeds(client, log) {
   }
 }
 
+const PRODUCT_IMAGES_DIR = path.resolve(__dirname, '../../../frontend/public/images/products');
+
+/** Illustrated picture from frontend/public/images/products when it exists, else the category icon. */
+function productImage(p) {
+  const file = `${slugify(p.name)}.svg`;
+  return fs.existsSync(path.join(PRODUCT_IMAGES_DIR, file)) ? `/images/products/${file}` : `/images/categories/${p.category}.svg`;
+}
+
 async function seedProducts(client, log) {
   const products = JSON.parse(fs.readFileSync(path.join(SEEDS_DIR, 'products.json'), 'utf8'));
 
@@ -67,7 +75,7 @@ async function seedProducts(client, log) {
         JSON.stringify(p.specs),
         p.stock,
         p.stock > 0,
-        `/images/categories/${p.category}.svg`,
+        productImage(p),
       ]
     );
   }

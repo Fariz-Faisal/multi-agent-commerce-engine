@@ -3,7 +3,9 @@
 -- term -> canonical_term. Extend by inserting more rows.
 -- =====================================================================
 
-INSERT INTO search_synonyms (term, canonical_term, term_type, category_slug) VALUES
+INSERT INTO search_synonyms (term, canonical_term, term_type, category_id)
+SELECT v.term, v.canonical_term, v.term_type, c.id
+  FROM (VALUES
   -- Smartphones
   ('smartphone',      'smartphone',  'category', 'smartphones'),
   ('smartphones',     'smartphone',  'category', 'smartphones'),
@@ -142,8 +144,20 @@ INSERT INTO search_synonyms (term, canonical_term, term_type, category_slug) VAL
   ('inexpensive',  'budget',  'general', NULL),
   ('premium',      'premium', 'general', NULL),
   ('flagship',     'premium', 'general', NULL),
-  ('high end',     'premium', 'general', NULL)
+  ('high end',     'premium', 'general', NULL),
+  -- Roman Urdu shopping words used in Pakistan
+  ('sasta',        'budget',  'general', NULL),
+  ('sastay',       'budget',  'general', NULL),
+  ('sasti',        'budget',  'general', NULL),
+  ('kam qeemat',   'budget',  'general', NULL),
+  ('mehnga',       'premium', 'general', NULL),
+  ('mehngi',       'premium', 'general', NULL),
+  ('fone',         'smartphone',  'category', 'smartphones'),
+  ('ghari',        'smartwatch',  'category', 'smartwatches'),
+  ('gharri',       'smartwatch',  'category', 'smartwatches')
+  ) AS v(term, canonical_term, term_type, category_slug)
+  LEFT JOIN categories c ON c.slug = v.category_slug
 ON CONFLICT (term) DO UPDATE SET
   canonical_term = EXCLUDED.canonical_term,
   term_type      = EXCLUDED.term_type,
-  category_slug  = EXCLUDED.category_slug;
+  category_id    = EXCLUDED.category_id;

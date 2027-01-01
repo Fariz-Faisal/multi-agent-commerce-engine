@@ -56,7 +56,8 @@ const product = {
 
 describe('ProductCard', () => {
   test('shows database values and why it matched', () => {
-    render(<ProductCard product={product} rank={1} />);
+    render(<MemoryRouter><ProductCard product={product} rank={1} /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Acer Nitro V 15' })).toHaveAttribute('href', '/products/21');
     expect(screen.getByRole('heading', { name: 'Acer Nitro V 15' })).toBeInTheDocument();
     expect(screen.getByText('Rs 189,999')).toBeInTheDocument();
     expect(screen.getByText('RTX 4050')).toBeInTheDocument();
@@ -67,7 +68,7 @@ describe('ProductCard', () => {
   });
 
   test('marks unavailable products', () => {
-    render(<ProductCard product={{ ...product, isAvailable: false, stockQuantity: 0 }} />);
+    render(<MemoryRouter><ProductCard product={{ ...product, isAvailable: false, stockQuantity: 0 }} /></MemoryRouter>);
     expect(screen.getByText('Out of stock')).toBeInTheDocument();
   });
 });

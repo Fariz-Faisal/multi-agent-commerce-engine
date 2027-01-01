@@ -88,7 +88,7 @@ Check it: open http://localhost:5000/api/health in a browser.
 npm test
 ```
 
-Expected: `Tests: 75 passed, 75 total`, plus `5 skipped` (the live suite, see Section 8).
+Expected: `121 passed` and `5 skipped` (the live suite, see Section 8).
 The suite uses `mice_test` only. In these tests the AI service is replaced by a mock, so they
 run without Python and can test every failure path precisely.
 
@@ -98,7 +98,7 @@ run without Python and can test every failure path precisely.
 2. Make sure PostgreSQL, the AI service and the backend are running, and that
    `npm run seed:demo-users` has been run (Section 8).
 3. Right-click the collection → **Run collection** → **Run**.
-   All automated checks should pass (53 requests, 83 checks). The request "Reset password
+   All automated checks should pass (65 requests, 95 checks). The request "Reset password
    with token from console" is a manual step (paste the token printed by the backend).
 
 Postman keeps the login cookie automatically, so after "Login as admin" the following requests
@@ -197,7 +197,7 @@ Fonts are bundled with the app, so the interface looks the same without internet
 Frontend tests:
 
 ```bash
-npm test          # 16 tests (Vitest + React Testing Library)
+npm test          # 25 tests (Vitest + React Testing Library)
 npm run build     # production build into frontend/dist
 ```
 
@@ -245,7 +245,7 @@ Prepare: all three processes running, `npm run seed:demo-users` done.
 7. Search `xyzzy flurb`: no results, with suggestions.
 
 **Module 2: AI Agent Coordination** (log in as `admin@mice.local`)
-1. Open **Agent Monitor**: AI service online, 5 registered agents with their techniques.
+1. Open **Agent Monitor**: AI service online, 10 registered agents with their techniques.
 2. **Run a task** with the default query: the workflow diagram highlights the sentence path and the
    8-step execution log appears (task received → orchestrator → routed → query understanding →
    product search → result review → results combined → task completed), each with its time.
@@ -255,6 +255,25 @@ Prepare: all three processes running, `npm run seed:demo-users` done.
 6. Failure handling: stop the AI service (Ctrl+C in terminal 1), search as a customer → results still
    appear with a "Basic search results" notice; in the monitor the AI service shows offline and the
    task is FAILED with the reason. Restart the AI service afterwards.
+
+**Module 4: Product Management** (log in as `seller@mice.local`)
+1. **My products** → **Add a product**. Enter only a name, category and price, then **Save and publish**:
+   it stays a draft and the missing details are marked.
+2. Add a brand, description, two specifications, a feature and a picture, then publish. **View as customer** shows the page.
+3. Back in **My products**, use **Price and stock** to change the price and availability, then unpublish it.
+4. As `admin@mice.local`, open **Categories**: add, edit and delete a category. **Products** lists every seller's products.
+
+**Module 5: Smart Recommendations** (log in as `customer@mice.local`)
+1. Open a camera from the search: **Similar products** and **Goes well with it** each give a reason.
+2. Open the **Dashboard**: **Recommended for you** now contains cameras.
+3. **Change preferences** → Smartphones, Samsung, highest price 100,000 → the dashboard changes immediately.
+
+**Module 6: AI Shopping Assistant** (menu **Assistant**)
+1. `I need a gaming laptop` → `under 200k` → `with 16gb ram`: requirements are collected step by step.
+2. `tell me about the first one`, then `how much is it?`: it remembers the product.
+3. `compare iphone 16 and galaxy s25`: comparison table. `what is AMOLED?`: explains a term.
+4. On a product page, choose **Ask the assistant about this product**.
+5. As the admin, open the newest task in the Agent Monitor to show which agents answered.
 
 ## Password reset in development
 

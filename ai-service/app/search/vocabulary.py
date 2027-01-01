@@ -36,6 +36,10 @@ STOPWORDS = {
     "it", "its", "this", "those", "these", "one", "ones", "but", "not", "only", "at", "by",
     "lac", "lakh", "lacs", "lakhs", "k", "thousand", "starting", "inch", "inches", "gb", "tb",
     "ram", "storage", "memory", "battery", "life", "hours", "hrs", "days", "mah", "mp", "hz",
+    # Roman Urdu filler words common in Pakistani shopping queries
+    "chahiye", "chahye", "chaiye", "mujhe", "mjhe", "muje", "koi", "ka", "ki", "ke", "ko", "se",
+    "mein", "main", "wala", "wali", "wale", "hai", "hain", "tak", "andar", "dikhao", "batao",
+    "bata", "do", "acha", "achi", "achay", "liye", "lye", "aur", "ya",
 }
 
 
@@ -66,6 +70,13 @@ class Vocabulary:
             for r in synonym_rows
         }
         categories = {r["slug"]: r["name"] for r in category_rows}
+        # Categories added later by an administrator are recognized by name
+        # even before synonyms are written for them.
+        with_terms = {e.category_slug for e in synonyms.values() if e.term_type == "category"}
+        for slug, name in categories.items():
+            term = name.lower()
+            if slug not in with_terms and term not in synonyms:
+                synonyms[term] = SynonymEntry(term=term, canonical=term, term_type="category", category_slug=slug)
         brands = {r["brand"].lower(): r["brand"] for r in brand_rows if r.get("brand")}
         longest = max(
             [len(t.split()) for t in synonyms] + [len(b.split()) for b in brands] + [1]
@@ -104,9 +115,9 @@ def load_vocabulary(force: bool = False) -> Vocabulary:
             return _cache["vocab"]
 
         vocab = Vocabulary.build(
-            db.fetch_all("SELECT term, canonical_term, term_type, category_slug FROM search_synonyms"),
+            db.fetch_all("SELECT s.term, s.canonical_term, s.term_type, c.slug AS category_slug FROM search_synonyms s LEFT JOIN categories c ON c.id = s.category_id"),
             db.fetch_all("SELECT slug, name FROM categories"),
-            db.fetch_all("SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL"),
+            db.fetch_all("SELECT DISTINCT brand FROM products WHERE brand <> '' AND status = 'published'"),
         )
         _cache.update(vocab=vocab, loaded_at=time.time())
         return vocab

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="ASUS Vivobook 15">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#f5f8ff"/><stop offset="1" stop-color="#e0eaff"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="wp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+  <ellipse cx="400" cy="520" rx="300" ry="24" fill="url(#floor)"/>
+  <rect x="170" y="110" width="460" height="300" rx="18" fill="#24416d"/>
+  <rect x="186" y="126" width="428" height="268" rx="8" fill="url(#wp)"/>
+  <g opacity=".9">
+    <rect x="206" y="150" width="150" height="90" rx="10" fill="#fff" opacity=".22"/>
+    <rect x="370" y="150" width="224" height="40" rx="10" fill="#fff" opacity=".18"/>
+    <rect x="370" y="200" width="224" height="40" rx="10" fill="#fff" opacity=".12"/>
+    <rect x="206" y="352" width="388" height="28" rx="10" fill="#fff" opacity=".2"/>
+  </g>
+  <rect x="186" y="126" width="428" height="268" rx="8" fill="url(#gloss)"/>
+  <path d="M120 420 H680 L650 490 H150 Z" fill="#3c6db5"/>
+  <path d="M120 420 H680 L676 432 H124 Z" fill="#6d92c8"/>
+  
+  <g fill="#2d5288"><rect x="222" y="438" width="20" height="8" rx="2"/><rect x="247" y="438" width="20" height="8" rx="2"/><rect x="272" y="438" width="20" height="8" rx="2"/><rect x="297" y="438" width="20" height="8" rx="2"/><rect x="322" y="438" width="20" height="8" rx="2"/><rect x="347" y="438" width="20" height="8" rx="2"/><rect x="372" y="438" width="20" height="8" rx="2"/><rect x="397" y="438" width="20" height="8" rx="2"/><rect x="422" y="438" width="20" height="8" rx="2"/><rect x="447" y="438" width="20" height="8" rx="2"/><rect x="472" y="438" width="20" height="8" rx="2"/><rect x="497" y="438" width="20" height="8" rx="2"/><rect x="522" y="438" width="20" height="8" rx="2"/><rect x="547" y="438" width="20" height="8" rx="2"/><rect x="216" y="450" width="20" height="8" rx="2"/><rect x="241" y="450" width="20" height="8" rx="2"/><rect x="266" y="450" width="20" height="8" rx="2"/><rect x="291" y="450" width="20" height="8" rx="2"/><rect x="316" y="450" width="20" height="8" rx="2"/><rect x="341" y="450" width="20" height="8" rx="2"/><rect x="366" y="450" width="20" height="8" rx="2"/><rect x="391" y="450" width="20" height="8" rx="2"/><rect x="416" y="450" width="20" height="8" rx="2"/><rect x="441" y="450" width="20" height="8" rx="2"/><rect x="466" y="450" width="20" height="8" rx="2"/><rect x="491" y="450" width="20" height="8" rx="2"/><rect x="516" y="450" width="20" height="8" rx="2"/><rect x="541" y="450" width="20" height="8" rx="2"/><rect x="210" y="462" width="20" height="8" rx="2"/><rect x="235" y="462" width="20" height="8" rx="2"/><rect x="260" y="462" width="20" height="8" rx="2"/><rect x="285" y="462" width="20" height="8" rx="2"/><rect x="310" y="462" width="20" height="8" rx="2"/><rect x="335" y="462" width="20" height="8" rx="2"/><rect x="360" y="462" width="20" height="8" rx="2"/><rect x="385" y="462" width="20" height="8" rx="2"/><rect x="410" y="462" width="20" height="8" rx="2"/><rect x="435" y="462" width="20" height="8" rx="2"/><rect x="460" y="462" width="20" height="8" rx="2"/><rect x="485" y="462" width="20" height="8" rx="2"/><rect x="510" y="462" width="20" height="8" rx="2"/><rect x="535" y="462" width="20" height="8" rx="2"/></g>
+  <rect x="340" y="474" width="120" height="10" rx="4" fill="#335d9a"/>
+  <text x="400" y="404" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="3" fill="#9ca3af">ASUS</text>
+</svg>

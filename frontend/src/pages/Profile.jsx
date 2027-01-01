@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { userApi } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { Alert, Button, Field, PageHeader, RoleBadge, TextInput } from '../components/ui';
@@ -106,7 +107,7 @@ export default function Profile() {
       <PageHeader
         title="Profile"
         description={`Account created ${formatDate(user.createdAt)}.`}
-        actions={<RoleBadge role={user.role} />}
+        actions={<div className="flex items-center gap-4"><Link to="/preferences" className="text-sm font-semibold text-teal hover:underline">Shopping preferences</Link><RoleBadge role={user.role} /></div>}
       />
       <div className="grid gap-6 lg:grid-cols-2">
         <DetailsForm />

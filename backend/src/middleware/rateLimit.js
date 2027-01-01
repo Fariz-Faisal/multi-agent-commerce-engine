@@ -38,4 +38,18 @@ const searchLimiter = limiter({
   message: 'Too many searches. Please wait a moment.',
 });
 
-module.exports = { authLimiter, passwordResetLimiter, searchLimiter };
+/** Recommendations: loaded automatically with pages, so the limit is higher. */
+const recommendationLimiter = limiter({
+  windowMinutes: 1,
+  max: 120,
+  message: 'Too many requests. Please wait a moment.',
+});
+
+/** Shopping assistant: 30 messages per minute per IP. */
+const assistantLimiter = limiter({
+  windowMinutes: 1,
+  max: 30,
+  message: 'You are sending messages very quickly. Please wait a moment.',
+});
+
+module.exports = { authLimiter, passwordResetLimiter, searchLimiter, recommendationLimiter, assistantLimiter };

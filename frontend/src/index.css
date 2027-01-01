@@ -24,6 +24,12 @@
   --color-marker-tint: #fdf1d8;
   --color-marker-ink: #7a5208;
 
+  --color-accent: #ea580c;
+  --color-accent-dark: #c2410c;
+  --color-accent-tint: #ffedd5;
+  --color-violet: #6d28d9;
+  --color-violet-tint: #ede4ff;
+
   --color-danger: #b83a26;
   --color-danger-tint: #fbe9e5;
   --color-warn-tint: #fff6e0;
@@ -33,6 +39,11 @@
   --color-agent-search: #3466c2;
   --color-agent-relax: #7a4cc2;
   --color-agent-aggregator: #5b6475;
+  --color-agent-preference: #a8436b;
+  --color-agent-recommend: #2e7d4f;
+  --color-agent-dialogue: #9a5b13;
+  --color-agent-knowledge: #1f7a94;
+  --color-agent-assistant: #4b4ac0;
   --color-agent-system: #8a93a3;
 
   --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
@@ -63,6 +74,10 @@
   }
   ::selection {
     background: var(--color-marker-tint);
+  }
+  /* Tailwind 4 resets buttons to the default cursor; clickable controls show a pointer */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), select, summary, label[for] {
+    cursor: pointer;
   }
 }
 
@@ -106,4 +121,176 @@
 }
 .annotate-in {
   animation: annotate-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* ------------------------------------------------------------------
+   Motion layer: short, purposeful animations that make the interface
+   feel alive. All of them are disabled by prefers-reduced-motion above.
+   ------------------------------------------------------------------ */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up {
+  animation: fade-up 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Children enter one after another; set --i on each child */
+.stagger > * {
+  animation: rise-in 420ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.page-enter {
+  animation: fade-up 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Cards rise slightly under the pointer */
+/* Resting depth is a hairline shadow; hover raises the card (exit is faster than enter) */
+.lift {
+  box-shadow: 0 1px 2px rgb(26 34 51 / 0.05);
+  transition: transform 160ms ease-in, box-shadow 160ms ease-in, border-color 160ms ease-in;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -16px rgb(26 34 51 / 0.4);
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 240ms ease-out, border-color 240ms ease-out;
+}
+.lift:active {
+  transform: translateY(-1px);
+}
+.lift .lift-img {
+  transition: transform 400ms ease;
+}
+.lift:hover .lift-img {
+  transform: scale(1.04);
+}
+
+/* Lines draw from left to right (use pathLength="1") */
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 300ms 1000ms ease-out both;
+}
+
+/* Bars grow from the baseline */
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.grow-x {
+  transform-origin: left center;
+  animation: grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Loading placeholders */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-line) 25%, var(--color-paper) 50%, var(--color-line) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+
+/* A soft pulse for "live" markers */
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
+.live-dot {
+  animation: live-pulse 1.4s ease-out infinite;
+}
+
+/* Blinking caret for the typing placeholder */
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret 1s steps(1) infinite;
+}
+
+/* ------------------------------------------------------------------
+   Colour layer
+   ------------------------------------------------------------------ */
+/* Soft coloured light behind the hero */
+.hero-glow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-glow::before,
+.hero-glow::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.hero-glow::before {
+  width: 34rem; height: 34rem; right: -8rem; top: -10rem;
+  background: radial-gradient(circle, #5eead4 0, transparent 65%);
+}
+.hero-glow::after {
+  width: 28rem; height: 28rem; right: 18rem; top: 14rem;
+  background: radial-gradient(circle, #fdba74 0, transparent 65%);
+}
+/* Headline words in a teal-to-orange gradient */
+.text-gradient {
+  background: linear-gradient(95deg, var(--color-teal) 0%, #0d9488 35%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Primary action: gradient fill, glow on hover, press feedback */
+.btn-gradient {
+  background-image: linear-gradient(135deg, #0f766e 0%, #0f6e66 45%, #0b5650 100%);
+  box-shadow: 0 6px 18px -10px rgb(15 110 102 / 0.8);
+  transition: box-shadow 200ms ease, transform 120ms ease, filter 200ms ease;
+}
+.btn-gradient:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 24px -10px rgb(15 110 102 / 0.9);
+}
+.btn-gradient:active:not(:disabled) {
+  transform: scale(0.97);
+}
+/* Thin rainbow rule under the header */
+.brand-rule {
+  height: 3px;
+  background: linear-gradient(90deg, #14b8a6, #3b82f6, #8b5cf6, #ec4899, #f97316);
 }

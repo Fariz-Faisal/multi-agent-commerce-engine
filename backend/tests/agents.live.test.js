@@ -31,7 +31,7 @@ live('Live: Express + LangGraph AI service + PostgreSQL', () => {
     expect(data.results.every((p) => p.category.slug === 'laptops' && p.price <= 200000)).toBe(true);
 
     const { rows } = await db.query(
-      'SELECT event_type, agent_key FROM agent_task_steps WHERE task_id = $1 ORDER BY step_order',
+      'SELECT s.event_type, a.agent_key FROM agent_task_steps s LEFT JOIN agents a ON a.id = s.agent_id WHERE s.task_id = $1 ORDER BY s.step_order',
       [data.taskId]
     );
     expect(rows.map((r) => r.event_type)).toEqual([

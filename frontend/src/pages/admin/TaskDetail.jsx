@@ -2,16 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { agentApi } from '../../api/endpoints';
 import { AgentTimeline } from '../../components/AgentTimeline';
-import { WorkflowDiagram } from '../../components/WorkflowDiagram';
+import { TaskPath } from '../../components/TaskPath';
 import { Alert, JsonView, Spinner, StatusPill } from '../../components/ui';
-import { AGENTS, formatDateTime, formatMs, formatPKR } from '../../lib/format';
+import { AGENTS, formatDateTime, formatMs, formatPKR, TASK_TYPE_LABEL } from '../../lib/format';
 
 function OutputSummary({ output }) {
   if (!output) return null;
+  const products = output.results || output.products || [];
   return (
     <section aria-labelledby="output-heading" className="rounded-lg border border-line bg-surface p-5">
       <h2 id="output-heading" className="text-lg font-semibold">Unified result</h2>
       <p className="mt-1 text-ink-soft">{output.message}</p>
+      {output.reply && (
+        <>
+          <h3 className="mt-5 text-sm font-semibold">Reply to the customer</h3>
+          <p className="mt-2 whitespace-pre-line rounded-md border border-line bg-paper p-3 text-sm">{output.reply}</p>
+        </>
+      )}
       {output.understood?.interpretations?.length > 0 && (
         <>
           <h3 className="mt-5 text-sm font-semibold">Requirements extracted</h3>
@@ -30,11 +37,11 @@ function OutputSummary({ output }) {
           </ul>
         </>
       )}
-      {output.results?.length > 0 && (
+      {products.length > 0 && (
         <>
-          <h3 className="mt-5 text-sm font-semibold">Top results</h3>
+          <h3 className="mt-5 text-sm font-semibold">{output.reply ? 'Products shown' : 'Top results'}</h3>
           <ol className="mt-2 divide-y divide-line rounded-md border border-line">
-            {output.results.slice(0, 5).map((p, i) => (
+            {products.slice(0, 5).map((p, i) => (
               <li key={p.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                 <span className="w-5 font-mono text-muted">{i + 1}</span>
                 <span className="flex-1 font-medium">{p.name}</span>
@@ -74,7 +81,7 @@ export default function TaskDetail() {
           </div>
           <p className="mt-2 text-xl font-medium">{task.requestText}</p>
           <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div><dt className="text-muted">Task type</dt><dd className="font-medium">Intelligent Product Search ({task.taskType})</dd></div>
+            <div><dt className="text-muted">Task type</dt><dd className="font-medium">{TASK_TYPE_LABEL[task.taskType] || 'Task'} ({task.taskType})</dd></div>
             <div><dt className="text-muted">Submitted by</dt><dd className="font-medium">{task.userEmail || 'Guest'}</dd></div>
             <div><dt className="text-muted">Received</dt><dd className="font-medium">{formatDateTime(task.createdAt)}</dd></div>
             <div><dt className="text-muted">Execution time</dt><dd className="font-mono font-medium">{formatMs(task.durationMs)}</dd></div>
@@ -94,13 +101,13 @@ export default function TaskDetail() {
           {task.status === 'FAILED' && (
             <Alert tone="error" title="Why this task failed" className="mt-6">
               {task.errorMessage}
-              {task.errorDetails?.fallbackUsed && ' The customer still received basic database search results.'}
+              {task.errorDetails?.fallbackUsed && ' The customer still received a basic result from the database.'}
             </Alert>
           )}
 
           <section aria-labelledby="path-heading" className="mt-8 rounded-lg border border-line bg-surface p-5">
             <h2 id="path-heading" className="text-lg font-semibold">Path through the workflow</h2>
-            <div className="mt-3"><WorkflowDiagram steps={task.steps} /></div>
+            <div className="mt-3"><TaskPath taskType={task.taskType} steps={task.steps} /></div>
           </section>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">

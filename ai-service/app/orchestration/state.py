@@ -36,3 +36,40 @@ class SearchState(TypedDict, total=False):
     next: str                # "relax" | "done"
 
     output: dict
+
+
+class RecommendationState(TypedDict, total=False):
+    """
+    Shared state of the recommendation workflow:
+      orchestrator         -> next
+      preference_analysis  -> profile
+      recommendation       -> strategy, results, related
+      result_aggregator    -> output
+    """
+    task_id: int | None
+    task_type: str
+    input: dict
+    next: str                # "personal" | "similar"
+    profile: dict
+    strategy: str            # "personal" | "popular" | "similar"
+    results: list[dict]
+    related: list[dict]
+    output: dict
+
+
+class AssistantState(SearchState, total=False):
+    """
+    Shared state of the shopping assistant. It extends the search state, so
+    the Product Search and Query Relaxation agents work in it unchanged:
+      dialogue_understanding -> intent, dialogue (and the search fields)
+      orchestrator           -> next
+      product_knowledge      -> facts
+      preference_analysis, recommendation -> profile, strategy, related
+      shopping_assistant     -> output
+    """
+    intent: str
+    dialogue: dict
+    facts: dict
+    profile: dict
+    strategy: str
+    related: list[dict]

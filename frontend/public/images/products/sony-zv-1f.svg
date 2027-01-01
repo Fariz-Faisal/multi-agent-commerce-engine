@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Sony ZV-1F">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fff7f8"/><stop offset="1" stop-color="#ffe4e8"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="lens" cx="35%" cy="35%"><stop offset="0" stop-color="#93c5fd"/><stop offset=".45" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b0f19"/></radialGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+  <ellipse cx="400" cy="520" rx="280" ry="24" fill="url(#floor)"/>
+  <path d="M170 220 h120 l30 -50 h130 l30 50 h150 a30 30 0 0 1 30 30 v200 a30 30 0 0 1 -30 30 h-460 a30 30 0 0 1 -30 -30 v-200 a30 30 0 0 1 30 -30z" fill="#eef0f3"/>
+  
+  <path d="M170 220 h120 l30 -50 h130 l30 50 h150 a30 30 0 0 1 30 30 v200 a30 30 0 0 1 -30 30 h-460 a30 30 0 0 1 -30 -30 v-200 a30 30 0 0 1 30 -30z" fill="url(#gloss)"/>
+  
+  <circle cx="420" cy="350" r="118" fill="#9b9c9e"/>
+  <circle cx="420" cy="350" r="96" fill="#111827" stroke="#374151" stroke-width="8"/>
+  <circle cx="420" cy="350" r="56" fill="url(#lens)"/>
+  <circle cx="400" cy="330" r="12" fill="#fff" opacity=".5"/>
+  <rect x="560" y="190" width="60" height="22" rx="6" fill="#a7a8aa"/>
+  <text x="385" y="202" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="2" fill="#f3f4f6">SONY</text>
+</svg>

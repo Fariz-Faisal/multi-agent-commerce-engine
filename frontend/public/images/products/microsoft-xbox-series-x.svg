@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Microsoft Xbox Series X">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#f9f6ff"/><stop offset="1" stop-color="#ede4ff"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+    <ellipse cx="400" cy="530" rx="200" ry="22" fill="url(#floor)"/>
+    <rect x="300" y="110" width="200" height="410" rx="14" fill="#1f2937"/>
+    <rect x="300" y="110" width="200" height="410" rx="14" fill="url(#gloss)"/>
+    <circle cx="400" cy="140" r="70" fill="#111827"/>
+    <g fill="#22c55e" opacity=".9"><circle cx="420" cy="140" r="3"/><circle cx="415.66876687017606" cy="164.402658559429" r="3"/><circle cx="384.1864202112086" cy="174.5533022193759" r="3"/><circle cx="353.47035265977905" cy="146.63264037881376" r="3"/><circle cx="363.39595723163774" cy="97.61906026275602" r="3"/><circle cx="405.6732437092645" cy="120.82151450673723" r="3"/><circle cx="427.8449383128606" cy="131.89695055223115" r="3"/><circle cx="428.6482856650456" cy="164.96549075131398" r="3"/><circle cx="393.16149841099514" cy="186.49983759129896" r="3"/><circle cx="348.9767053344581" cy="163.07863517353837" r="3"/><circle cx="383.21856941847096" cy="129.11957778221262" r="3"/><circle cx="400.12834524165345" cy="111.0002840100296" r="3"/><circle cx="432.0664504318347" cy="119.61022911598347" r="3"/><circle cx="442.64999872815923" cy="159.74785073085212" r="3"/><circle cx="407.65728421963865" cy="195.47401191891274" r="3"/><circle cx="384.80624174282354" cy="153.00575680314233" r="3"/><circle cx="372.22787507062185" cy="131.6508038167131" r="3"/><circle cx="389.5437931540393" cy="103.46689530857684" r="3"/><circle cx="431.03488528747175" cy="104.70359940173122" r="3"/><circle cx="455.3674586184535" cy="148.39312374112532" r="3"/><circle cx="408.1616412362678" cy="158.25890501455257" r="3"/><circle cx="384.1158514534962" cy="164.26301351754563" r="3"/><circle cx="362.0014885970038" cy="139.66365024696466" r="3"/><circle cx="374.95684804433034" cy="100.22764100376699" r="3"/><circle cx="423.7540244108718" cy="89.28761172762907" r="3"/><circle cx="419.8240562372695" cy="137.35296499804454" r="3"/><circle cx="418.7606603475306" cy="162.11419506390848" r="3"/><circle cx="388.8987252681142" cy="176.3422852793711" r="3"/><circle cx="354.75752428326234" cy="152.73257205046986" r="3"/><circle cx="358.10877833741597" cy="102.83650248407382" r="3"/></g>
+    <circle cx="330" cy="490" r="8" fill="#e5e7eb"/>
+</svg>

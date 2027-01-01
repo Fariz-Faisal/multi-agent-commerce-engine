@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="JBL Tune 770NC">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#fdf0d5"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+  <ellipse cx="400" cy="520" rx="240" ry="24" fill="url(#floor)"/>
+  <path d="M225 330 C225 120 575 120 575 330" fill="none" stroke="#1c1f26" stroke-width="34" stroke-linecap="round"/>
+  <path d="M240 300 C250 150 550 150 560 300" fill="none" stroke="#4f5259" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+  
+    <rect x="180" y="290" width="140" height="190" rx="66" fill="#23272f"/>
+    <rect x="180" y="290" width="140" height="190" rx="66" fill="url(#gloss)"/>
+    <rect x="210" y="330" width="80" height="110" rx="40" fill="#1a1d23"/>
+    <circle cx="250" cy="385" r="10" fill="#707378"/>
+    <rect x="480" y="290" width="140" height="190" rx="66" fill="#23272f"/>
+    <rect x="480" y="290" width="140" height="190" rx="66" fill="url(#gloss)"/>
+    <rect x="510" y="330" width="80" height="110" rx="40" fill="#1a1d23"/>
+    <circle cx="550" cy="385" r="10" fill="#707378"/>
+  <text x="400" y="560" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#6b7280">JBL</text>
+</svg>

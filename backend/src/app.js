@@ -27,6 +27,8 @@ function createApp() {
   app.use(cookieParser());
   if (!env.isTest) app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 
+  // Uploaded product images (Module 4). File names are random, so they can be cached.
+  app.use('/api/uploads', express.static(env.UPLOAD_DIR, { index: false, maxAge: '7d' }));
   app.use('/api', routes);
 
   app.use(notFoundHandler);

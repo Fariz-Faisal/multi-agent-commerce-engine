@@ -20,7 +20,7 @@ export class ApiError extends Error {
 
 const BASE = import.meta.env.VITE_API_BASE || '/api';
 
-export async function api(path, { method = 'GET', body, query, signal } = {}) {
+export async function api(path, { method = 'GET', body, query, signal, file } = {}) {
   let url = `${BASE}${path}`;
   if (query) {
     const params = new URLSearchParams();
@@ -37,8 +37,8 @@ export async function api(path, { method = 'GET', body, query, signal } = {}) {
     response = await fetch(url, {
       method,
       credentials: 'include',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: file ? { 'Content-Type': file.type } : body ? { 'Content-Type': 'application/json' } : undefined,
+      body: file || (body ? JSON.stringify(body) : undefined),
       signal,
     });
   } catch (error) {
