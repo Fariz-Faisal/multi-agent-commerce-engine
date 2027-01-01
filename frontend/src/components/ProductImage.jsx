@@ -18,6 +18,8 @@ export function CategoryIcon({ slug, className = '' }) {
 
 export function ProductImage({ src, category, alt = '', className = '' }) {
   const photo = src && !src.startsWith('/images/categories/');
+  // Illustrated product pictures carry their own background and fill the frame
+  const illustrated = src?.startsWith('/images/products/');
   return (
     <div
       className={`flex items-center justify-center overflow-hidden ${className}`}
@@ -32,7 +34,7 @@ export function ProductImage({ src, category, alt = '', className = '' }) {
         alt={alt}
         loading="lazy"
         onError={showDefaultIcon}
-        className={photo ? 'h-full w-full object-contain' : 'h-3/5 max-h-32 w-auto opacity-90'}
+        className={illustrated ? 'h-full w-full object-cover' : photo ? 'h-full w-full object-contain' : 'h-3/5 max-h-32 w-auto opacity-90'}
       />
     </div>
   );

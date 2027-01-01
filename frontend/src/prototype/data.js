@@ -30,7 +30,7 @@ export const PRODUCTS = list.map(([id, name, brand, category, price, cost, base,
   const trend = (i) => 1 + growth * ((i - 5.5) / 12);
   const expected = (i) => base * trend(i) * SEASON[calendar(i)];
   return {
-    id, name, brand, category, price, cost, stock, growth, competitors, imageUrl: `/images/categories/${category}.svg`,
+    id, name, brand, category, price, cost, stock, growth, competitors, imageUrl: `/images/products/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}.svg`,
     sales: MONTHS.map((_, i) => Math.max(1, Math.round(expected(i) * wobble(id, i)))),
     predicted: MONTHS.map((_, i) => Math.max(1, Math.round(expected(i)))),
     forecast: NEXT_MONTHS.map((_, i) => Math.max(1, Math.round(expected(12 + i)))),

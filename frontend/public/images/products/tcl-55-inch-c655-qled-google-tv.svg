@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="TCL 55 inch C655 QLED Google TV">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#dcf1fc"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+  <ellipse cx="400" cy="520" rx="300" ry="22" fill="url(#floor)"/>
+  <rect x="90" y="80" width="620" height="370" rx="12" fill="#111827"/>
+  <rect x="100" y="90" width="600" height="350" rx="6" fill="url(#sky)"/>
+  <circle cx="560" cy="170" r="42" fill="#fde68a" opacity=".95"/>
+  <path d="M100 360 L230 230 L320 310 L430 200 L560 330 L700 250 V440 H100 Z" fill="#9f6707" opacity=".9"/>
+  <path d="M100 400 L260 300 L380 370 L520 290 L700 380 V440 H100 Z" fill="#832525"/>
+  <rect x="100" y="90" width="600" height="350" rx="6" fill="url(#gloss)"/>
+  <text x="400" y="445" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="2" fill="#9ca3af">TCL</text>
+  <path d="M300 450 L280 500 H520 L500 450 Z" fill="#374151"/>
+  <rect x="250" y="495" width="300" height="12" rx="6" fill="#1f2937"/>
+</svg>

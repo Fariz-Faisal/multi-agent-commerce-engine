@@ -32,7 +32,7 @@ export function ProductCard({ product, rank, reasons = false }) {
   return (
     <article className="lift group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-line-strong">
       <div className="relative overflow-hidden">
-        <ProductImage src={product.imageUrl} category={product.category.slug} className="lift-img h-24 sm:h-28" />
+        <ProductImage src={product.imageUrl} category={product.category.slug} className="lift-img h-40 sm:h-44" />
         {rank !== undefined && (
           <span className="absolute left-3 top-3 rounded bg-surface/90 px-1.5 py-0.5 text-xs font-semibold text-ink-soft" title="Position in ranking">
             #{rank}

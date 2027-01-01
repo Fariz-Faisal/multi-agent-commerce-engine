@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Microsoft Xbox Series S">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#f9f6ff"/><stop offset="1" stop-color="#ede4ff"/></radialGradient>
+  <radialGradient id="floor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2233" stop-opacity=".28"/><stop offset="1" stop-color="#1a2233" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="660" cy="110" r="120" fill="#fff" opacity=".35"/>
+<circle cx="120" cy="500" r="90" fill="#fff" opacity=".25"/>
+
+    <ellipse cx="400" cy="520" rx="260" ry="22" fill="url(#floor)"/>
+    <rect x="190" y="180" width="420" height="320" rx="20" fill="#f3f4f6" stroke="#d1d5db" stroke-width="2"/>
+    <circle cx="470" cy="300" r="80" fill="#1f2937"/>
+    <g fill="#4b5563"><circle cx="488" cy="300" r="4"/><circle cx="487.2896737877805" cy="326.9270715138527" r="4"/><circle cx="450.85724551883146" cy="341.82768163398134" r="4"/><circle cx="410.60045020397325" cy="308.467200483592" r="4"/><circle cx="458.234414824455" cy="286.3775550844573" r="4"/><circle cx="479.07718993482325" cy="269.3144232107796" r="4"/><circle cx="514.1678331859168" cy="287.1468870828494" r="4"/><circle cx="515.2341352605982" cy="339.41919592312735" r="4"/><circle cx="467.38099939144496" cy="317.80844843922085" r="4"/><circle cx="440.8438316196903" cy="313.18779152773624" r="4"/><circle cx="431.4027096624832" cy="274.975028899089" r="4"/><circle cx="470.26554187928303" cy="240.0005876069578" r="4"/><circle cx="485.18937125718486" cy="290.34168747599216" r="4"/><circle cx="499.03829700640625" cy="313.4453451784525" r="4"/><circle cx="476.2899120375603" cy="345.567938361964" r="4"/><circle cx="424.41872522847075" cy="339.017270409427" r="4"/><circle cx="452.7621293541791" cy="294.81774030002885" r="4"/><circle cx="461.1947731823489" cy="269.23528025985416" r="4"/><circle cx="500.3745685792277" cy="265.45458664850287" r="4"/><circle cx="529.3222770912001" cy="308.99263257977714" r="4"/><circle cx="477.34547711264105" cy="316.4330145130973" r="4"/><circle cx="452.4726636728234" cy="326.7729804331538" r="4"/><circle cx="424.00180198584667" cy="299.5928397726414" r="4"/><circle cx="438.03001877999617" cy="249.22677574948978" r="4"/></g>
+    <circle cx="230" cy="460" r="8" fill="#9ca3af"/>
+</svg>
