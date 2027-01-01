@@ -145,3 +145,11 @@ def test_interpretations_explain_everything(parse):
 def test_empty_query(parse):
     req = parse("   ")
     assert req.is_empty
+
+
+# ---------------------------------------------------------------- Roman Urdu
+def test_roman_urdu_filler_words_are_ignored(parse):
+    req = parse("mujhe gaming laptop chahiye 200000 tak")
+    assert req.category == "laptops"
+    assert "gaming" in req.features
+    assert not {"mujhe", "chahiye", "tak"} & set(req.keywords)

@@ -36,6 +36,10 @@ STOPWORDS = {
     "it", "its", "this", "those", "these", "one", "ones", "but", "not", "only", "at", "by",
     "lac", "lakh", "lacs", "lakhs", "k", "thousand", "starting", "inch", "inches", "gb", "tb",
     "ram", "storage", "memory", "battery", "life", "hours", "hrs", "days", "mah", "mp", "hz",
+    # Roman Urdu filler words common in Pakistani shopping queries
+    "chahiye", "chahye", "chaiye", "mujhe", "mjhe", "muje", "koi", "ka", "ki", "ke", "ko", "se",
+    "mein", "main", "wala", "wali", "wale", "hai", "hain", "tak", "andar", "dikhao", "batao",
+    "bata", "do", "acha", "achi", "achay", "liye", "lye", "aur", "ya",
 }
 
 
@@ -111,7 +115,7 @@ def load_vocabulary(force: bool = False) -> Vocabulary:
             return _cache["vocab"]
 
         vocab = Vocabulary.build(
-            db.fetch_all("SELECT term, canonical_term, term_type, category_slug FROM search_synonyms"),
+            db.fetch_all("SELECT s.term, s.canonical_term, s.term_type, c.slug AS category_slug FROM search_synonyms s LEFT JOIN categories c ON c.id = s.category_id"),
             db.fetch_all("SELECT slug, name FROM categories"),
             db.fetch_all("SELECT DISTINCT brand FROM products WHERE brand <> '' AND status = 'published'"),
         )

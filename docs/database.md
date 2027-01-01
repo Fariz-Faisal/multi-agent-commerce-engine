@@ -1,6 +1,6 @@
 # Database Design (PostgreSQL)
 
-Multi-Agent Intelligent Commerce Engine — Phase 1 (Modules 1–6)
+Multi-Agent Intelligent Commerce Platform — Phase 1 (Modules 1–6)
 
 ## 1. Overview
 
@@ -16,6 +16,7 @@ to be redesigned.
 | `004_product_management.sql` | Product Management | `product_images`, new column `products.status` |
 | `005_recommendations.sql` | Smart Recommendations | `user_interactions`, `user_preferences` |
 | `006_shopping_assistant.sql` | AI Shopping Assistant | `chat_conversations`, `chat_messages` |
+| `007_primary_key_references.sql` | Schema correction | foreign keys refer to primary keys: `agent_tasks.primary_agent_id`, `agent_task_steps.agent_id`, `search_synonyms.category_id` |
 
 A `schema_migrations` table is created automatically by `npm run db:migrate` to record which
 migration files have been applied.
@@ -31,7 +32,7 @@ migration files have been applied.
                │                 └──────1 agents 1───┘
                │ 0..1
                └───────────* products *───1 categories 1───* search_synonyms
-                          (seller_id, nullable                (category_slug,
+                          (seller_id, nullable                (category_id,
                            seed products)                      optional)
 ```
 
@@ -110,7 +111,7 @@ rows; no code change is needed.
 | task_type | e.g. `product_search` |
 | request_text, input, output | request and final unified result (JSONB) |
 | status | `PENDING` → `RUNNING` → `COMPLETED` / `FAILED` |
-| primary_agent, agents_involved | which agents took part |
+| primary_agent_id (FK → agents.id), agents_involved | which agents took part |
 | error_message, error_details | populated on failure |
 | started_at, completed_at, duration_ms | execution timing |
 
@@ -118,7 +119,8 @@ Constraint: a task cannot be `COMPLETED` or `FAILED` without a `completed_at` ti
 
 **agent_task_steps** — the execution log. Each step has an `event_type`
 (`TASK_RECEIVED`, `ROUTED`, `AGENT_STARTED`, `AGENT_COMPLETED`, `AGENT_FAILED`,
-`RESULT_COMBINED`, `TASK_COMPLETED`, `TASK_FAILED`), the agent, its input/output and its timing.
+`RESULT_COMBINED`, `TASK_COMPLETED`, `TASK_FAILED`), the agent (`agent_id`, FK → agents.id; empty for
+system steps), its input/output and its timing.
 `(task_id, step_order)` is unique, so the timeline order is guaranteed.
 
 ### Module 4 — Product Management
@@ -139,6 +141,10 @@ the customer last cleared their history; older searches are ignored.
 only. `context` holds the conversation memory (requirements, products shown).
 **chat_messages** — messages with `role` `user` or `assistant`; `payload` holds the products,
 comparison and quick replies, and `task_id` the agent task that produced the answer.
+
+**Foreign keys.** Every foreign key refers to the primary key `id` of its table. Migration 007
+replaced three columns that referred to natural keys (`agents.agent_key`, `categories.slug`);
+queries join on `id` and read the key or slug from the joined table.
 
 ## 4. Future integration
 

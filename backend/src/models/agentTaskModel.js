@@ -63,10 +63,15 @@ async function markRunning(id, client = db) {
 
 async function finish(id, { status, output, primaryAgent, agentsInvolved, errorMessage, errorDetails, durationMs }, client = db) {
   const { rows } = await client.query(
-    `UPDATE agent_tasks
-        SET status = $2, output = $3, primary_agent = $4, agents_involved = $5,
-            error_message = $6, error_details = $7, completed_at = NOW(), duration_ms = $8
-      WHERE id = $1 RETURNING *`,
+    `WITH updated AS (
+       UPDATE agent_tasks
+          SET status = $2, output = $3,
+              primary_agent_id = (SELECT id FROM agents WHERE agent_key = $4),
+              agents_involved = $5, error_message = $6, error_details = $7,
+              completed_at = NOW(), duration_ms = $8
+        WHERE id = $1 RETURNING *)
+     SELECT updated.*, a.agent_key AS primary_agent
+       FROM updated LEFT JOIN agents a ON a.id = updated.primary_agent_id`,
     [
       id,
       status,
@@ -97,23 +102,23 @@ async function nextStepOrder(taskId, client = db) {
  */
 async function addSteps(taskId, steps, client = db) {
   if (!steps.length) return;
-  const { rows: known } = await client.query('SELECT agent_key FROM agents');
-  const knownKeys = new Set(known.map((r) => r.agent_key));
+  const { rows: known } = await client.query('SELECT id, agent_key FROM agents');
+  const idByKey = new Map(known.map((r) => [r.agent_key, r.id]));
   let order = await nextStepOrder(taskId, client);
 
   for (const step of steps) {
-    const agentKey = step.agentKey && knownKeys.has(step.agentKey) ? step.agentKey : null;
+    const agentId = step.agentKey ? idByKey.get(step.agentKey) ?? null : null;
     const message =
-      step.agentKey && !agentKey ? `[${step.agentKey}] ${step.message || ''}`.trim() : step.message || null;
+      step.agentKey && !agentId ? `[${step.agentKey}] ${step.message || ''}`.trim() : step.message || null;
     await client.query(
       `INSERT INTO agent_task_steps
-         (task_id, step_order, agent_key, event_type, status, message, input, output,
+         (task_id, step_order, agent_id, event_type, status, message, input, output,
           started_at, completed_at, duration_ms)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, NOW()), COALESCE($10, NOW()), $11)`,
       [
         taskId,
         order,
-        agentKey,
+        agentId,
         step.eventType,
         step.status,
         message,
@@ -129,8 +134,10 @@ async function addSteps(taskId, steps, client = db) {
 }
 
 const TASK_SELECT = `
-  SELECT t.*, u.full_name AS user_name, u.email AS user_email
-    FROM agent_tasks t LEFT JOIN users u ON u.id = t.user_id`;
+  SELECT t.*, pa.agent_key AS primary_agent, u.full_name AS user_name, u.email AS user_email
+    FROM agent_tasks t
+    LEFT JOIN agents pa ON pa.id = t.primary_agent_id
+    LEFT JOIN users u ON u.id = t.user_id`;
 
 async function findById(id, client = db) {
   const { rows } = await client.query(`${TASK_SELECT} WHERE t.id = $1`, [id]);
@@ -139,8 +146,8 @@ async function findById(id, client = db) {
 
 async function findSteps(taskId, client = db) {
   const { rows } = await client.query(
-    `SELECT s.*, a.name AS agent_name
-       FROM agent_task_steps s LEFT JOIN agents a ON a.agent_key = s.agent_key
+    `SELECT s.*, a.agent_key, a.name AS agent_name
+       FROM agent_task_steps s LEFT JOIN agents a ON a.id = s.agent_id
       WHERE s.task_id = $1 ORDER BY s.step_order`,
     [taskId]
   );
@@ -189,12 +196,12 @@ async function stats(client = db) {
     if (r.status === 'COMPLETED') avgCompletedMs = r.avg_duration_ms;
   }
   const { rows: agentRows } = await client.query(`
-    SELECT agent_key, COUNT(*)::int AS executions,
-           COUNT(*) FILTER (WHERE status = 'FAILED')::int AS failures,
-           ROUND(AVG(duration_ms))::int AS avg_duration_ms
-      FROM agent_task_steps
-     WHERE agent_key IS NOT NULL AND event_type IN ('AGENT_COMPLETED', 'AGENT_FAILED', 'ROUTED', 'RESULT_COMBINED')
-     GROUP BY agent_key`);
+    SELECT a.agent_key, COUNT(*)::int AS executions,
+           COUNT(*) FILTER (WHERE s.status = 'FAILED')::int AS failures,
+           ROUND(AVG(s.duration_ms))::int AS avg_duration_ms
+      FROM agent_task_steps s JOIN agents a ON a.id = s.agent_id
+     WHERE s.event_type IN ('AGENT_COMPLETED', 'AGENT_FAILED', 'ROUTED', 'RESULT_COMBINED')
+     GROUP BY a.agent_key`);
   return {
     total,
     byStatus,

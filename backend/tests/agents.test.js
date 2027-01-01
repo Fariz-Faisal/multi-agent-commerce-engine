@@ -58,11 +58,20 @@ function completedWorkflow(overrides = {}) {
 }
 
 async function taskRow(id) {
-  const { rows } = await db.query('SELECT * FROM agent_tasks WHERE id = $1', [id]);
+  const { rows } = await db.query(
+    `SELECT t.*, a.agent_key AS primary_agent
+       FROM agent_tasks t LEFT JOIN agents a ON a.id = t.primary_agent_id WHERE t.id = $1`,
+    [id]
+  );
   return rows[0];
 }
 async function stepRows(id) {
-  const { rows } = await db.query('SELECT * FROM agent_task_steps WHERE task_id = $1 ORDER BY step_order', [id]);
+  const { rows } = await db.query(
+    `SELECT s.*, a.agent_key
+       FROM agent_task_steps s LEFT JOIN agents a ON a.id = s.agent_id
+      WHERE s.task_id = $1 ORDER BY s.step_order`,
+    [id]
+  );
   return rows;
 }
 
