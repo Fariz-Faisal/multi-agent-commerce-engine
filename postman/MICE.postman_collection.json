@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "MICE - Multi-Agent Intelligent Commerce Engine",
+    "name": "MICE - Multi-Agent Intelligent Commerce Platform",
     "description": "API tests for Phase 1 modules (User Management, AI Agent Coordination, Intelligent Product Search). Start PostgreSQL, the AI service and the backend, and run `npm run seed:demo-users` first. Postman stores the httpOnly auth cookie automatically, so requests after a login run as that user. Run the folders in order (Collection Runner works).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

@@ -21,8 +21,8 @@ function Row({ title, description, products, action }) {
         </div>
         {action}
       </div>
-      <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {products.map((p) => <li key={p.id} className="flex *:w-full"><ProductCard product={p} reasons /></li>)}
+      <ul className="stagger mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {products.map((p, i) => <li key={p.id} className="flex *:w-full" style={{ '--i': i }}><ProductCard product={p} reasons /></li>)}
       </ul>
     </div>
   );

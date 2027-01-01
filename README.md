@@ -1,4 +1,4 @@
-# Multi-Agent Intelligent Commerce Engine
+# Multi-Agent Intelligent Commerce Platform
 
 Final Year Project — SZABIST University, Islamabad Campus (Fall 2026)
 Ali Afzal (2312193) · Fariz Faisal (2312198) · Mahtab Ul Hassan (2312206)

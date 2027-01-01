@@ -11,7 +11,7 @@ function ScoreBar({ score }) {
   return (
     <div className="flex items-center gap-2" title={`Relevance score ${score} out of 100`}>
       <div className="h-1.5 w-16 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div className="h-full rounded-full bg-teal" style={{ width: `${Math.max(4, score)}%` }} />
+        <div className="grow-x h-full rounded-full bg-teal" style={{ width: `${Math.max(4, score)}%`, animationDelay: '250ms' }} />
       </div>
       <span className="text-xs font-semibold text-ink-soft">{Math.round(score)}% match</span>
     </div>
@@ -28,9 +28,9 @@ export function ProductCard({ product, rank, reasons = false }) {
   const unmatched = relevance.unmatched || [];
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong">
-      <div className="relative">
-        <ProductImage src={product.imageUrl} category={product.category.slug} className="h-24 sm:h-28" />
+    <article className="lift flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface hover:border-line-strong">
+      <div className="relative overflow-hidden">
+        <ProductImage src={product.imageUrl} category={product.category.slug} className="lift-img h-24 sm:h-28" />
         {rank !== undefined && (
           <span className="absolute left-3 top-3 rounded bg-surface/90 px-1.5 py-0.5 text-xs font-semibold text-ink-soft" title="Position in ranking">
             #{rank}

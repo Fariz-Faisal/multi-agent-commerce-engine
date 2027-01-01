@@ -20,7 +20,7 @@ export function Logo() {
       <LogoMark />
       <span className="leading-none">
         <span className="display block text-lg tracking-tight">MICE</span>
-        <span className="hidden text-[0.7rem] font-medium text-muted sm:block">Intelligent Commerce Engine</span>
+        <span className="hidden text-[0.7rem] font-medium text-muted sm:block">Intelligent Commerce Platform</span>
       </span>
     </span>
   );

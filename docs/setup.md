@@ -282,7 +282,7 @@ Without SMTP, requesting a reset prints this in the backend terminal:
 ```
 ================ DEVELOPMENT EMAIL (SMTP not configured) ================
 To:      customer@mice.local
-Subject: Reset your Multi-Agent Intelligent Commerce Engine password
+Subject: Reset your Multi-Agent Intelligent Commerce Platform password
 ...
 http://localhost:5173/reset-password?token=3f9c...(64 characters)
 ```

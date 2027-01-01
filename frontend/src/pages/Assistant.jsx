@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { assistantApi, productApi } from '../api/endpoints';
 import { ChatMessage } from '../components/ChatMessage';
+import { AgentsWorking } from '../components/AgentsWorking';
 import { Alert, Button, Spinner, TextInput } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { timeAgo } from '../lib/format';
@@ -148,8 +149,11 @@ export default function Assistant() {
               <p className="mt-2 text-sm text-muted">Answers come only from the product catalogue.</p>
             </div>
           )}
-          {!opening && messages.map((m, i) => <ChatMessage key={m.id ?? `new-${i}`} message={m} />)}
-          {busy && <p className="flex items-center gap-2 text-sm text-muted"><Spinner className="h-4 w-4" /> Looking through the catalogue</p>}
+          {!opening && messages.map((m, i) => <div key={m.id ?? `new-${i}`} className="fade-up"><ChatMessage message={m} /></div>)}
+          {busy && (
+            <AgentsWorking compact label="The assistant is thinking"
+              flow={['orchestrator', 'dialogue_understanding', 'product_knowledge', 'shopping_assistant']} />
+          )}
           <div ref={bottom} className="scroll-mb-40" aria-hidden="true" />
         </div>
 

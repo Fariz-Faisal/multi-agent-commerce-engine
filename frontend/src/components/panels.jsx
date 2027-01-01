@@ -1,10 +1,11 @@
 /** Layout pieces shared by the seller, order and fraud screens. */
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { ProductImage } from './ProductImage';
+import { CountUp } from '../lib/motion';
 
 export function Panel({ title, description, action, children, className = '' }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-line bg-surface p-5 ${className}`}>
+    <section className={`min-w-0 rounded-lg border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(26_34_51/0.05)] ${className}`}>
       {title && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1 text-sm text-muted">{description}</p>}</div>
@@ -20,11 +21,11 @@ export function Panel({ title, description, action, children, className = '' }) 
 export function Figures({ items }) {
   const tone = { good: 'text-teal', bad: 'text-danger' };
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
-      {items.map((i) => (
-        <div key={i.label} className="bg-surface px-5 py-4">
+    <dl className="stagger grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
+      {items.map((i, n) => (
+        <div key={i.label} className="bg-surface px-5 py-4" style={{ '--i': n }}>
           <dt className="text-sm text-muted">{i.label}</dt>
-          <dd className="display-narrow mt-1 text-2xl font-bold">{i.value}</dd>
+          <dd className="display-narrow mt-1 text-2xl font-bold tabular-nums"><CountUp value={i.value} /></dd>
           {i.note && <dd className={`mt-0.5 text-sm ${tone[i.tone] || 'text-muted'}`}>{i.note}</dd>}
         </div>
       ))}

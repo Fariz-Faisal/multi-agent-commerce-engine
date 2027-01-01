@@ -83,8 +83,9 @@ export function LineChart({ labels, series, band, lines = [], format = compact, 
             const [lastI, lastV] = p[p.length - 1];
             return (
               <g key={s.name}>
-                <polyline points={p.map(([i, v]) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? '6 4' : undefined} />
-                <circle cx={x(lastI)} cy={y(lastV)} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2" />
+                <polyline points={p.map(([i, v]) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"
+                  strokeDasharray={s.dashed ? '6 4' : undefined} pathLength={s.dashed ? undefined : 1} className={s.dashed ? 'fade-up' : 'draw'} />
+                <circle cx={x(lastI)} cy={y(lastV)} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2" className="pop" />
                 {hover !== null && s.values[hover] != null && <circle cx={x(hover)} cy={y(s.values[hover])} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2" />}
               </g>
             );
@@ -106,11 +107,11 @@ export function Bars({ rows, format = compact, color = SERIES.actual, label }) {
   const max = Math.max(...rows.map((r) => r.value));
   return (
     <ul className="space-y-3" aria-label={label}>
-      {rows.map((r) => (
+      {rows.map((r, n) => (
         <li key={r.label} title={`${r.label}: ${format(r.value)}`}>
           <p className="mb-1 text-sm text-ink-soft">{r.label}</p>
           <div className="flex items-center gap-2">
-            <div className="h-4 rounded-r" style={{ width: `${Math.max(1, (r.value / max) * 78)}%`, background: r.muted ? 'var(--color-line-strong)' : color }} />
+            <div className="grow-x h-4 rounded-r" style={{ width: `${Math.max(1, (r.value / max) * 78)}%`, background: r.muted ? 'var(--color-line-strong)' : color, animationDelay: `${n * 60}ms` }} />
             <span className="text-sm font-semibold">{format(r.value)}</span>
           </div>
         </li>
@@ -134,7 +135,8 @@ export function Columns({ labels, values, base = 0, height = 240, format = compa
           return (
             <g key={labels[i]}>
               <title>{`${labels[i]}: ${format(v)}`}</title>
-              <rect x={i * slot + slot / 2 - 11} y={up ? middle - h : middle} width="22" height={Math.max(1, h)} rx="3" fill={up ? SERIES.actual : 'var(--color-line-strong)'} />
+              <rect x={i * slot + slot / 2 - 11} y={up ? middle - h : middle} width="22" height={Math.max(1, h)} rx="3" fill={up ? SERIES.actual : 'var(--color-line-strong)'}
+                className={up ? 'grow-y' : 'fade-up'} style={{ animationDelay: `${i * 45}ms` }} />
               <text x={i * slot + slot / 2} y={up ? middle - h - 7 : middle + h + 16} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--color-ink)">{format(v)}</text>
               <text x={i * slot + slot / 2} y={height - 4} textAnchor="middle" fontSize="12" fill="var(--color-muted)">{labels[i]}</text>
             </g>
