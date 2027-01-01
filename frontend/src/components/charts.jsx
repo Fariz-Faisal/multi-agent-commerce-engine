@@ -78,11 +78,27 @@ export function LineChart({ labels, series, band, lines = [], format = compact, 
             </g>
           ))}
           {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={m.top} y2={height - m.bottom} stroke="var(--color-line-strong)" />}
-          {series.map((s) => {
+          {series.map((s, si) => {
             const p = points(s.values);
             const [lastI, lastV] = p[p.length - 1];
+            const gradientId = `area-${label || 'chart'}-${si}`.replace(/\W/g, '');
             return (
               <g key={s.name}>
+                {!s.dashed && si === 0 && (
+                  <>
+                    <defs>
+                      <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stopColor={s.color} stopOpacity="0.22" />
+                        <stop offset="100%" stopColor={s.color} stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <polygon
+                      className="fade-up"
+                      fill={`url(#${gradientId})`}
+                      points={`${x(p[0][0])},${y(0)} ${p.map(([i, v]) => `${x(i)},${y(v)}`).join(' ')} ${x(lastI)},${y(0)}`}
+                    />
+                  </>
+                )}
                 <polyline points={p.map(([i, v]) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"
                   strokeDasharray={s.dashed ? '6 4' : undefined} pathLength={s.dashed ? undefined : 1} className={s.dashed ? 'fade-up' : 'draw'} />
                 <circle cx={x(lastI)} cy={y(lastV)} r="4.5" fill={s.color} stroke="#fff" strokeWidth="2" className="pop" />

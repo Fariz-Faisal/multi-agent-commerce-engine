@@ -6,7 +6,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 
 const BUTTON_VARIANTS = {
-  primary: 'bg-teal text-white hover:bg-teal-dark border border-teal hover:border-teal-dark',
+  primary: 'btn-gradient text-white border border-teal-dark',
   secondary: 'bg-surface text-ink border border-line-strong hover:border-ink',
   ghost: 'bg-transparent text-ink-soft border border-transparent hover:text-ink hover:bg-ink/5',
   danger: 'bg-surface text-danger border border-danger/40 hover:border-danger hover:bg-danger-tint',
@@ -20,7 +20,7 @@ const BUTTON_SIZES = {
 export function Button({ variant = 'primary', size = 'md', loading = false, className = '', children, disabled, ...props }) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
       disabled={disabled || loading}
       {...props}
     >
@@ -34,7 +34,7 @@ export function ButtonLink({ to, variant = 'primary', size = 'md', className = '
   return (
     <Link
       to={to}
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors active:scale-[0.97] ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
       {...props}
     >
       {children}

@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { ButtonLink } from '../components/ui';
 import { formatPKR } from '../lib/format';
 import { CountUp, useCycle, useTyping } from '../lib/motion';
+import { ACCENTS, categoryColor } from '../lib/palette';
 
 const HERO_EXAMPLE = [
   { text: 'Show me ' },
@@ -38,22 +39,44 @@ const TYPED = [
 
 const DIFFERENT = [
   {
+    icon: 'eye',
     title: 'You see why',
     text: 'Every result explains which of your wishes it meets, and every agent step is logged for review.',
   },
   {
+    icon: 'share',
     title: 'Agents share what they learn',
     text: 'Search, recommendations and the assistant pass information to each other instead of working alone.',
   },
   {
+    icon: 'chat',
     title: 'An assistant that remembers',
     text: 'Tell it your budget and brand once; it keeps them in mind and compares products side by side.',
   },
   {
+    icon: 'flag',
     title: 'Made for Pakistan',
     text: 'Prices in rupees, budgets in lakh and thousand, and everyday Roman Urdu words such as "sasta".',
   },
 ];
+
+const ICON_PATHS = {
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  share: 'M8 12h8M12 8v8M4 6a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm12 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM4 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm12 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z',
+  chat: 'M4 5h16v11H9l-5 4V5Zm4 5h8M8 13h5',
+  flag: 'M5 21V4m0 0h11l-2 4 2 4H5',
+  box: 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
+  grid: 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z',
+  spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm6 12 .9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15Z',
+  layers: 'M12 3l9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
+};
+function Icon({ name, className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICON_PATHS[name]} />
+    </svg>
+  );
+}
 
 const PIPELINE = [
   {
@@ -109,10 +132,15 @@ export default function Home() {
 
   return (
     <>
+      <div className="hero-glow">
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
         <div className="fade-up max-w-4xl">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-surface/80 px-3 py-1 text-sm font-semibold text-teal-dark">
+            <span className="inline-block h-2 w-2 rounded-full bg-teal" aria-hidden="true" />
+            10 specialised AI agents, one platform
+          </p>
           <h1 className="display text-4xl sm:text-6xl">
-            Ask for it the way you would ask a shopkeeper.
+            Ask for it the way you would ask a <span className="text-gradient">shopkeeper.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-ink-soft">
             Write what you need in plain words, with your budget and the specifications that matter.
@@ -136,7 +164,7 @@ export default function Home() {
               className="h-14 w-full rounded-lg sm:flex-1 border-2 border-ink bg-surface px-4 text-lg placeholder:text-muted/70 focus:border-teal focus:outline-none"
               maxLength={300}
             />
-            <button type="submit" className="h-14 rounded-lg bg-teal px-8 text-lg font-semibold text-white hover:bg-teal-dark">
+            <button type="submit" className="btn-gradient h-14 rounded-lg px-8 text-lg font-semibold text-white">
               Search
             </button>
           </form>
@@ -151,50 +179,69 @@ export default function Home() {
           <div className="mt-10">
             <p className="text-sm font-semibold text-ink-soft">Try one of these</p>
             <ul className="stagger mt-3 flex flex-wrap gap-2">
-              {EXAMPLES.map((ex, i) => (
+              {EXAMPLES.map((ex, i) => {
+                const a = ACCENTS[i % ACCENTS.length];
+                return (
                 <li key={ex} style={{ '--i': i + 4 }}>
                   <button
                     onClick={() => search(ex)}
-                    className="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 text-sm text-ink-soft transition hover:-translate-y-0.5 hover:border-teal hover:text-teal"
+                    className="rounded-full border px-3.5 py-1.5 text-sm font-medium transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                    style={{ background: a.tint, color: a.ink, borderColor: `${a.solid}55` }}
                   >
                     {ex}
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6" aria-label="Platform in numbers">
-        <dl className="stagger grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
+        <dl className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            ['Products in the catalogue', productTotal],
-            ['Categories', categories.length],
-            ['Specialised AI agents', 10],
-            ['Connected modules', 12],
-          ].map(([label, value], i) => (
-            <div key={label} className="bg-surface px-5 py-4" style={{ '--i': i }}>
-              <dd className="display-narrow text-3xl font-bold tabular-nums text-teal">
-                {value ? <CountUp key={value} value={value} /> : '...'}
-              </dd>
-              <dt className="mt-1 text-sm text-muted">{label}</dt>
+            ['Products in the catalogue', productTotal, 'box'],
+            ['Categories', categories.length, 'grid'],
+            ['Specialised AI agents', 10, 'spark'],
+            ['Connected modules', 12, 'layers'],
+          ].map(([label, value, icon], i) => {
+            const a = ACCENTS[i];
+            return (
+            <div key={label} className="lift flex items-center gap-4 rounded-xl border bg-surface px-5 py-4" style={{ '--i': i, borderColor: `${a.solid}40` }}>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg" style={{ background: a.tint, color: a.ink }}>
+                <Icon name={icon} className="h-6 w-6" />
+              </span>
+              <div>
+                <dd className="display-narrow text-3xl font-bold tabular-nums" style={{ color: a.ink }}>
+                  {value ? <CountUp key={value} value={value} /> : '...'}
+                </dd>
+                <dt className="text-sm text-muted">{label}</dt>
+              </div>
             </div>
-          ))}
+            );
+          })}
         </dl>
       </section>
+      </div>
 
       <section className="border-t border-line bg-surface">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <h2 className="display text-2xl sm:text-3xl">What makes MICE different</h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DIFFERENT.map((d, i) => (
-              <li key={d.title} className="lift rounded-lg border border-line bg-paper p-5">
-                <span className="display-narrow text-sm font-bold text-teal">0{i + 1}</span>
-                <h3 className="mt-2 font-semibold">{d.title}</h3>
+            {DIFFERENT.map((d, i) => {
+              const a = ACCENTS[i];
+              return (
+              <li key={d.title} className="lift group relative overflow-hidden rounded-xl border border-line bg-paper p-5">
+                <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100" style={{ background: a.solid }} aria-hidden="true" />
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" style={{ background: a.tint, color: a.ink }}>
+                  <Icon name={d.icon} className="h-6 w-6" />
+                </span>
+                <h3 className="mt-4 font-semibold">{d.title}</h3>
                 <p className="mt-1 text-sm text-ink-soft">{d.text}</p>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </section>
@@ -205,20 +252,30 @@ export default function Home() {
             <h2 className="display text-2xl sm:text-3xl">Browse by category</h2>
             <Link to="/search" className="text-sm font-semibold text-teal hover:underline">Open full search</Link>
           </div>
-          <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
-            {categories.map((c) => (
-              <li key={c.slug} className="bg-surface">
-                <Link to={`/search?category=${c.slug}`} className="group flex h-full items-center gap-4 p-5 transition-colors hover:bg-paper">
-                  <CategoryIcon slug={c.slug} className="h-11 w-11 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />
-                  <span>
-                    <span className="block font-semibold">{c.name}</span>
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {categories.map((c) => {
+              const col = categoryColor(c.slug);
+              return (
+              <li key={c.slug} className="min-w-0">
+                <Link
+                  to={`/search?category=${c.slug}`}
+                  className="lift group flex h-full items-center gap-3 rounded-xl border p-3 sm:gap-4 sm:p-4"
+                  style={{ background: `linear-gradient(135deg, ${col.tint} 0%, #ffffff 80%)`, borderColor: `${col.solid}40` }}
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/80 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14">
+                    <CategoryIcon slug={c.slug} className="h-7 w-7 sm:h-9 sm:w-9" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-semibold" style={{ color: col.ink }}>{c.name}</span>
                     <span className="block text-sm text-muted">
                       {c.productCount} products{c.minPrice ? `, from ${formatPKR(c.minPrice)}` : ''}
                     </span>
                   </span>
+                  <span className="hidden text-lg opacity-0 transition sm:inline duration-300 group-hover:translate-x-1 group-hover:opacity-100" style={{ color: col.ink }} aria-hidden="true">→</span>
                 </Link>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </section>

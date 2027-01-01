@@ -2,6 +2,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { ProductImage } from './ProductImage';
 import { CountUp } from '../lib/motion';
+import { ACCENTS } from '../lib/palette';
 
 export function Panel({ title, description, action, children, className = '' }) {
   return (
@@ -23,7 +24,8 @@ export function Figures({ items }) {
   return (
     <dl className="stagger grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
       {items.map((i, n) => (
-        <div key={i.label} className="bg-surface px-5 py-4" style={{ '--i': n }}>
+        <div key={i.label} className="relative bg-surface px-5 py-4" style={{ '--i': n }}>
+          <span className="absolute inset-x-0 top-0 h-1" style={{ background: ACCENTS[n % ACCENTS.length].solid }} aria-hidden="true" />
           <dt className="text-sm text-muted">{i.label}</dt>
           <dd className="display-narrow mt-1 text-2xl font-bold tabular-nums"><CountUp value={i.value} /></dd>
           {i.note && <dd className={`mt-0.5 text-sm ${tone[i.tone] || 'text-muted'}`}>{i.note}</dd>}
@@ -80,7 +82,7 @@ export function TabRow({ tabs, label }) {
     <nav aria-label={label} className="flex gap-6 overflow-x-auto border-b border-line">
       {tabs.map(([to, text, end]) => {
         const active = end ? pathname === to : pathname.startsWith(to);
-        return <NavLink key={to} to={to} end={end} className={`-mb-px whitespace-nowrap border-b-2 py-3 text-sm font-semibold ${active ? 'border-teal text-ink' : 'border-transparent text-muted hover:text-ink'}`}>{text}</NavLink>;
+        return <NavLink key={to} to={to} end={end} className={`-mb-px whitespace-nowrap border-b-[3px] py-3 text-sm font-semibold transition-colors ${active ? 'border-accent text-accent-dark' : 'border-transparent text-muted hover:border-line-strong hover:text-ink'}`}>{text}</NavLink>;
       })}
     </nav>
   );

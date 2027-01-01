@@ -3,16 +3,8 @@
  * sits small on a tinted background. Categories without an illustration use
  * the default one.
  */
-const CATEGORY_TINT = {
-  smartphones: '#E6EEF9',
-  laptops: '#E7F0EE',
-  headphones: '#F4ECE0',
-  smartwatches: '#EDE8F6',
-  tablets: '#E8EDF2',
-  cameras: '#F3E9E7',
-  televisions: '#E5EBF0',
-  gaming: '#EAEFE3',
-};
+import { categoryColor } from '../lib/palette';
+
 const DEFAULT_ICON = '/images/categories/default.svg';
 
 function showDefaultIcon(event) {
@@ -29,7 +21,11 @@ export function ProductImage({ src, category, alt = '', className = '' }) {
   return (
     <div
       className={`flex items-center justify-center overflow-hidden ${className}`}
-      style={{ background: photo ? '#fff' : CATEGORY_TINT[category] || '#ECEFF3' }}
+      style={{
+        background: photo
+          ? '#fff'
+          : `radial-gradient(circle at 30% 20%, #ffffffb3 0, transparent 55%), ${categoryColor(category).tint}`,
+      }}
     >
       <img
         src={src || DEFAULT_ICON}

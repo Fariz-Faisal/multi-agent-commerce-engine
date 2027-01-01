@@ -5,6 +5,7 @@
 import { Link } from 'react-router';
 import { formatPKR, keySpecs } from '../lib/format';
 import { ProductImage } from './ProductImage';
+import { categoryColor } from '../lib/palette';
 
 function ScoreBar({ score }) {
   if (score === null || score === undefined) return null;
@@ -26,9 +27,10 @@ export function ProductCard({ product, rank, reasons = false }) {
   const specs = keySpecs(product.specifications);
   const matched = relevance.matched || [];
   const unmatched = relevance.unmatched || [];
+  const col = categoryColor(product.category.slug);
 
   return (
-    <article className="lift flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface hover:border-line-strong">
+    <article className="lift group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface hover:border-line-strong">
       <div className="relative overflow-hidden">
         <ProductImage src={product.imageUrl} category={product.category.slug} className="lift-img h-24 sm:h-28" />
         {rank !== undefined && (
@@ -36,6 +38,9 @@ export function ProductCard({ product, rank, reasons = false }) {
             #{rank}
           </span>
         )}
+        <span className="absolute bottom-3 right-3 translate-y-2 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold opacity-0 shadow-sm transition duration-300 group-hover:translate-y-0 group-hover:opacity-100" style={{ color: col.ink }} aria-hidden="true">
+          View details →
+        </span>
         {!product.isAvailable && (
           <span className="absolute right-3 top-3 rounded bg-ink px-2 py-0.5 text-xs font-semibold text-white">Out of stock</span>
         )}
@@ -43,12 +48,12 @@ export function ProductCard({ product, rank, reasons = false }) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          <p className="flex gap-2 text-xs font-medium">
+          <p className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <span className="text-ink-soft">{product.brand}</span>
-            <span className="text-muted">{product.category.name}</span>
+            <span className="rounded-full px-2 py-0.5 font-semibold" style={{ background: col.tint, color: col.ink }}>{product.category.name}</span>
           </p>
-          <h3 className="mt-0.5 text-[1.05rem] font-semibold leading-snug">
-            <Link to={`/products/${product.id}`} className="hover:text-teal hover:underline">{product.name}</Link>
+          <h3 className="mt-1.5 text-[1.05rem] font-semibold leading-snug">
+            <Link to={`/products/${product.id}`} className="transition-colors after:absolute after:inset-0 hover:text-teal">{product.name}</Link>
           </h3>
         </div>
 

@@ -6,7 +6,7 @@ import { ButtonLink, RoleBadge } from './ui';
 
 function navClass({ isActive }) {
   return `whitespace-nowrap rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
-    isActive ? 'text-ink bg-ink/5' : 'text-ink-soft hover:text-ink'
+    isActive ? 'bg-teal-tint text-teal-dark' : 'text-ink-soft hover:bg-ink/5 hover:text-ink'
   }`;
 }
 
@@ -40,6 +40,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+      <div className="brand-rule" aria-hidden="true" />
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Link to="/" className="shrink-0" aria-label="MICE home">
           <Logo />
