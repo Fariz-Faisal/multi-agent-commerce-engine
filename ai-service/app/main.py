@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="MICE AI Service",
     description="LangGraph agent coordination and intelligent product search for the "
-    "Multi-Agent Intelligent Commerce Platform.",
+    "Multi-Agent Intelligent Commerce Engine.",
     version="1.0.0",
     lifespan=lifespan,
 )

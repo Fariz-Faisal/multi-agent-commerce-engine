@@ -1,6 +1,6 @@
 # Database Design (PostgreSQL)
 
-Multi-Agent Intelligent Commerce Platform — Phase 1 (Modules 1–6)
+Multi-Agent Intelligent Commerce Engine — Phase 1 (Modules 1–6)
 
 ## 1. Overview
 

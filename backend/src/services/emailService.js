@@ -56,7 +56,7 @@ async function sendPasswordResetEmail(user, resetUrl) {
   const minutes = env.PASSWORD_RESET_TTL_MINUTES;
   return sendMail({
     to: user.email,
-    subject: 'Reset your Multi-Agent Intelligent Commerce Platform password',
+    subject: 'Reset your Multi-Agent Intelligent Commerce Engine password',
     text:
       `Hello ${user.fullName},\n\n` +
       `We received a request to reset your password. Open this link to choose a new one:\n\n` +

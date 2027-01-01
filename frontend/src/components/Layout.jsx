@@ -115,7 +115,7 @@ export function Footer() {
   return (
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:justify-between sm:px-6">
-        <p>Multi-Agent Intelligent Commerce Platform, Final Year Project, SZABIST Islamabad, Fall 2026.</p>
+        <p>Multi-Agent Intelligent Commerce Engine, Final Year Project, SZABIST Islamabad, Fall 2026.</p>
         <p>Ali Afzal, Fariz Faisal and Mahtab Ul Hassan. Supervised by Mr. Fakhar ul Islam.</p>
       </div>
     </footer>
