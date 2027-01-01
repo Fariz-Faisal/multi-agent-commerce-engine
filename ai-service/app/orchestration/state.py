@@ -73,3 +73,21 @@ class AssistantState(SearchState, total=False):
     profile: dict
     strategy: str
     related: list[dict]
+
+
+class FraudState(TypedDict, total=False):
+    """orchestrator -> (routing only), fraud_detection -> assessment, result_aggregator -> output"""
+    task_id: int | None
+    task_type: str
+    input: dict
+    assessment: dict
+    output: dict
+
+
+class ForecastState(TypedDict, total=False):
+    """orchestrator -> (routing only), sales_forecasting -> forecast, result_aggregator -> output"""
+    task_id: int | None
+    task_type: str
+    input: dict
+    forecast: dict
+    output: dict

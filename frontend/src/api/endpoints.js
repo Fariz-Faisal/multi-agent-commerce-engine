@@ -78,3 +78,35 @@ export const agentApi = {
   task: (id) => api(`/agents/tasks/${id}`),
   submit: (taskType, input) => api('/agents/tasks', { method: 'POST', body: { taskType, input } }),
 };
+
+/** Order Management (Module 7) */
+export const cartApi = {
+  get: () => api('/cart'),
+  add: (productId, quantity = 1) => api('/cart/items', { method: 'POST', body: { productId, quantity } }),
+  setQuantity: (productId, quantity) => api(`/cart/items/${productId}`, { method: 'PATCH', body: { quantity } }),
+  remove: (productId) => api(`/cart/items/${productId}`, { method: 'DELETE' }),
+};
+
+export const orderApi = {
+  checkout: (body) => api('/orders', { method: 'POST', body }),
+  list: (query) => api('/orders', { query }),
+  get: (number) => api(`/orders/${number}`),
+  cancel: (number, reason) => api(`/orders/${number}/cancel`, { method: 'POST', body: { reason } }),
+  sellerList: (query) => api('/seller/orders', { query }),
+  advance: (number, status) => api(`/seller/orders/${number}/status`, { method: 'POST', body: { status } }),
+  payments: (query) => api('/admin/payments', { query }),
+};
+
+/** Fraud Detection (Module 8) */
+export const fraudApi = {
+  cases: (query) => api('/admin/fraud/cases', { query }),
+  get: (number) => api(`/admin/fraud/cases/${number}`),
+  decide: (number, decision, note) => api(`/admin/fraud/cases/${number}/decision`, { method: 'POST', body: { decision, note } }),
+  settings: () => api('/admin/fraud/settings'),
+  saveSettings: (review, alert) => api('/admin/fraud/settings', { method: 'PUT', body: { review, alert } }),
+};
+
+/** Sales Forecasting (Module 9) */
+export const forecastApi = {
+  get: (query) => api('/seller/forecast', { query }),
+};

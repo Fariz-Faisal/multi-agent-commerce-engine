@@ -1,18 +1,18 @@
 /** Public product page: pictures, price, availability and full specifications. */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { productApi } from '../api/endpoints';
+import { cartApi, productApi } from '../api/endpoints';
 import { ProductImage } from '../components/ProductImage';
 import { Alert, Button, ButtonLink, EmptyState, Spinner } from '../components/ui';
 import { Recommendations } from '../components/Recommendations';
 import { useAuth } from '../context/AuthContext';
 import { formatPKR, specRows } from '../lib/format';
-import { useStore } from '../prototype/store';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { addToCart } = useStore();
+  const [adding, setAdding] = useState(false);
+  const [cartError, setCartError] = useState('');
   const navigate = useNavigate();
   const userId = user?.id;
   const [product, setProduct] = useState(null);
@@ -101,9 +101,17 @@ export default function ProductDetail() {
             </ul>
           )}
           <div className="mt-6 flex flex-wrap gap-3">
-            {user?.role === 'customer' && <Button disabled={!product.isAvailable} onClick={() => { addToCart(product); navigate('/cart'); }}>Add to cart</Button>}
+            {user?.role === 'customer' && (
+              <Button disabled={!product.isAvailable || product.stockQuantity < 1} loading={adding} onClick={() => {
+                setAdding(true);
+                setCartError('');
+                cartApi.add(product.id).then(() => navigate('/cart')).catch((e) => { setCartError(e.message); setAdding(false); });
+              }}>Add to cart</Button>
+            )}
+            {!user && product.isAvailable && <ButtonLink to="/login" variant="secondary">Log in to buy</ButtonLink>}
             <ButtonLink to={`/assistant?product=${product.id}`} variant="secondary">Ask the assistant about this product</ButtonLink>
           </div>
+          {cartError && <Alert tone="error" className="mt-4">{cartError}</Alert>}
           {product.sellerName && <p className="mt-5 text-sm text-muted">Sold by {product.sellerName}</p>}
         </div>
       </div>

@@ -52,4 +52,11 @@ const assistantLimiter = limiter({
   message: 'You are sending messages very quickly. Please wait a moment.',
 });
 
-module.exports = { authLimiter, passwordResetLimiter, searchLimiter, recommendationLimiter, assistantLimiter };
+/** Checkout: 10 attempts per 10 minutes per IP (declined test cards count too). */
+const checkoutLimiter = limiter({
+  windowMinutes: 10,
+  max: 10,
+  message: 'Too many checkout attempts. Please wait a few minutes.',
+});
+
+module.exports = { authLimiter, passwordResetLimiter, searchLimiter, recommendationLimiter, assistantLimiter, checkoutLimiter };

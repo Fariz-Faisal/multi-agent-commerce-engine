@@ -137,7 +137,7 @@ export default function Home() {
         <div className="fade-up max-w-4xl">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal/20 bg-surface/80 px-3 py-1 text-sm font-semibold text-teal-dark">
             <span className="inline-block h-2 w-2 rounded-full bg-teal" aria-hidden="true" />
-            10 specialised AI agents, one platform
+            12 specialised AI agents, one platform
           </p>
           <h1 className="display text-4xl sm:text-6xl">
             Ask for it the way you would ask a <span className="text-gradient">shopkeeper.</span>

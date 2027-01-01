@@ -281,7 +281,7 @@ describe('Agent monitoring API (admin only)', () => {
 
   test('task input is validated per task type', async () => {
     const { agent } = await adminAgent();
-    expect((await agent.post('/api/agents/tasks').send({ taskType: 'fraud_check', input: {} })).status).toBe(400);
+    expect((await agent.post('/api/agents/tasks').send({ taskType: 'inventory_optimization', input: {} })).status).toBe(400);
     expect((await agent.post('/api/agents/tasks').send({ taskType: 'product_search', input: { limit: 0 } })).status).toBe(422);
     expect((await agent.post('/api/agents/tasks').send({ taskType: 'Bad Type!' })).status).toBe(422);
   });

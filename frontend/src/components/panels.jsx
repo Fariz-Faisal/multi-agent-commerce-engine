@@ -88,7 +88,7 @@ export function TabRow({ tabs, label }) {
   );
 }
 
-/** Shown while these modules have an interface but no backend. */
+/** Shown on the screens of Modules 10-12, which have an interface but no backend yet. */
 export function PreviewNote() {
   return (
     <p data-preview-note className="bg-warn-tint px-4 py-2 text-center text-sm text-marker-ink">
@@ -97,10 +97,13 @@ export function PreviewNote() {
   );
 }
 
+/** Seller centre tabs. Orders (Module 7) and Sales forecast (Module 9) are live; the other tabs are still design previews. */
+const LIVE_TABS = ['/seller/orders', '/seller/forecast'];
 export function SellerCentre() {
+  const { pathname } = useLocation();
   return (
     <>
-      <PreviewNote />
+      {!LIVE_TABS.some((t) => pathname.startsWith(t)) && <PreviewNote />}
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-4 sm:px-6">
         <TabRow tabs={TABS} label="Seller centre" />
         <div className="mt-8"><Outlet /></div>
@@ -108,6 +111,7 @@ export function SellerCentre() {
     </>
   );
 }
-export function PreviewPage() {
-  return <><PreviewNote /><div className="mx-auto max-w-6xl px-4 py-10 sm:px-6"><Outlet /></div></>;
+/** Page container for the order and fraud screens. */
+export function WidePage() {
+  return <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6"><Outlet /></div>;
 }

@@ -28,7 +28,9 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agents.recommendation_flow import RecommendationAggregator, RecommendationRouter
 from app.agents.shopping_assistant import AssistantResultEvaluator, AssistantRouter
-from app.orchestration.state import AssistantState, RecommendationState, SearchState
+from app.agents.fraud_detection import FraudAggregator, FraudRouter
+from app.agents.sales_forecasting import ForecastAggregator, ForecastRouter
+from app.orchestration.state import AssistantState, ForecastState, FraudState, RecommendationState, SearchState
 
 
 def build_product_search_graph(registry):
@@ -117,3 +119,25 @@ def build_assistant_graph(registry):
     graph.add_edge("product_knowledge", "shopping_assistant")
     graph.add_edge("shopping_assistant", END)
     return graph.compile()
+
+
+def _linear_graph(state_type, router, agent, aggregator, agent_key):
+    graph = StateGraph(state_type)
+    graph.add_node("orchestrator", router)
+    graph.add_node(agent_key, agent)
+    graph.add_node("result_aggregator", aggregator)
+    graph.add_edge(START, "orchestrator")
+    graph.add_edge("orchestrator", agent_key)
+    graph.add_edge(agent_key, "result_aggregator")
+    graph.add_edge("result_aggregator", END)
+    return graph.compile()
+
+
+def build_fraud_graph(registry):
+    """START -> [orchestrator] -> [fraud_detection] -> [result_aggregator] (score -> decision) -> END"""
+    return _linear_graph(FraudState, FraudRouter(), registry.agent("fraud_detection"), FraudAggregator(), "fraud_detection")
+
+
+def build_forecast_graph(registry):
+    """START -> [orchestrator] -> [sales_forecasting] -> [result_aggregator] (figures, insights) -> END"""
+    return _linear_graph(ForecastState, ForecastRouter(), registry.agent("sales_forecasting"), ForecastAggregator(), "sales_forecasting")

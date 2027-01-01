@@ -311,7 +311,7 @@ export default function AgentMonitor() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <PageHeader
         title="Agent Monitor"
-        description="Every search, recommendation and chat message is a task coordinated by LangGraph: the Orchestrator routes it between specialised agents, and every step is stored."
+        description="Every search, recommendation, chat message, fraud check and forecast is a task coordinated by LangGraph: the Orchestrator routes it between specialised agents, and every step is stored."
       />
       {error && <Alert tone="error" className="mb-6">{error}</Alert>}
       <ServiceStatus status={status} onRefresh={() => { load(); setRefreshKey((k) => k + 1); }} refreshing={refreshing} />

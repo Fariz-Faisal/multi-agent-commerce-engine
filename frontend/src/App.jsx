@@ -26,8 +26,7 @@ import Forecast from './pages/insights/Forecast';
 import { Analytics, CompareProducts, Report } from './pages/insights/Analytics';
 import { Inventory, StockPlan } from './pages/insights/Inventory';
 import { PriceDetail, Pricing } from './pages/insights/Pricing';
-import { PreviewPage, SellerCentre } from './components/panels';
-import { PrototypeProvider } from './prototype/store';
+import { SellerCentre, WidePage } from './components/panels';
 import { Forbidden, NotFound } from './pages/StatusPages';
 
 /**
@@ -37,13 +36,14 @@ import { Forbidden, NotFound } from './pages/StatusPages';
  *   logged in:      /dashboard, /profile, /preferences
  *   administrators: /admin/agents, /admin/agents/tasks/:id, /admin/users, /admin/categories
  *   sellers/admins: /seller/products, /seller/products/new, /seller/products/:id
- *   Modules 7-12 (interface only, sample data): /cart, /checkout, /orders, /admin/payments, /admin/fraud,
- *                   /seller/analytics, /seller/orders, /seller/forecast, /seller/inventory, /seller/pricing
+ *   Module 7  Order Management:  /cart, /checkout, /orders (customers), /seller/orders, /admin/payments
+ *   Module 8  Fraud Detection:   /admin/fraud
+ *   Module 9  Sales Forecasting: /seller/forecast (sellers and administrators)
+ *   Modules 10-12 (interface only, sample data): /seller/analytics, /seller/inventory, /seller/pricing
  */
 export default function App() {
   return (
     <AuthProvider>
-      <PrototypeProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -64,7 +64,7 @@ export default function App() {
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="profile" element={<Profile />} />
               <Route path="preferences" element={<Preferences />} />
-              <Route element={<PreviewPage />}>
+              <Route element={<WidePage />}>
                 <Route path="cart" element={<Cart />} />
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="orders" element={<Orders />} />
@@ -91,7 +91,7 @@ export default function App() {
             </Route>
 
             <Route element={<ProtectedRoute roles={['admin']} />}>
-              <Route element={<PreviewPage />}>
+              <Route element={<WidePage />}>
                 <Route path="admin/payments" element={<Payments />} />
                 <Route path="admin/fraud" element={<FraudLayout />}>
                   <Route index element={<FraudQueue />} />
@@ -110,7 +110,6 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-      </PrototypeProvider>
     </AuthProvider>
   );
 }

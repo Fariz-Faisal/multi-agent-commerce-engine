@@ -1,5 +1,6 @@
 /**
- * SAMPLE DATA for the screens of Modules 7 to 12 (interface design only).
+ * SAMPLE DATA for the screens of Modules 10 to 12 (interface design only).
+ * Modules 7-9 (orders, fraud detection, sales forecasting) use the real API.
  * There is no backend for these modules yet. Every figure on those screens is
  * calculated from the small data set below, so totals agree between screens.
  */
@@ -72,55 +73,3 @@ export function pricePlan(p) {
   if (recommended !== wanted) factors.push({ label: 'Minimum margin', detail: 'The price stays at least 5% above your cost.', effect: recommended - wanted });
   return { average, factors, floor, recommended, change: (recommended - p.price) / p.price };
 }
-
-// ---------------------------------------------------------------- orders (Module 7)
-export const ORDER_STEPS = ['Placed', 'Confirmed', 'Shipped', 'Delivered'];
-export const PAYMENT = { card: 'Test card', cod: 'Cash on delivery' };
-export const DELIVERY_FEE = 250;
-const address = { name: 'Demo Customer', phone: '+92 300 1234567', street: 'House 12, Street 4, F-8/3', city: 'Islamabad' };
-const order = (number, placedAt, status, payment, items, customer = 'Demo Customer', city = 'Islamabad') => ({
-  number, placedAt, status, payment, customer, address: { ...address, name: customer, city },
-  items: items.map(([id, quantity]) => ({ product: productById(id), quantity })),
-});
-export const ORDERS = [
-  order('MICE-10482', '2026-12-18T11:20:00', 'Shipped', 'card', [[37, 1], [117, 1]]),
-  order('MICE-10455', '2026-12-12T18:05:00', 'Delivered', 'cod', [[65, 1]]),
-  order('MICE-10397', '2026-11-27T09:40:00', 'Delivered', 'card', [[53, 2], [41, 1]]),
-  order('MICE-10361', '2026-11-19T20:15:00', 'Cancelled', 'card', [[101, 1]]),
-];
-export const SELLER_ORDERS = [
-  order('MICE-10491', '2026-12-19T14:02:00', 'Placed', 'card', [[13, 3]], 'Bilal Ahmed', 'Karachi'),
-  order('MICE-10490', '2026-12-19T12:47:00', 'Placed', 'cod', [[37, 2]], 'Sana Tariq', 'Lahore'),
-  order('MICE-10488', '2026-12-19T10:31:00', 'Confirmed', 'card', [[21, 1], [117, 1]], 'Hamza Ali', 'Rawalpindi'),
-  order('MICE-10486', '2026-12-18T19:55:00', 'Confirmed', 'cod', [[85, 1]], 'Ayesha Noor', 'Islamabad'),
-  ORDERS[0],
-  order('MICE-10479', '2026-12-17T16:12:00', 'Shipped', 'card', [[65, 1]], 'Usman Raza', 'Faisalabad'),
-  order('MICE-10471', '2026-12-16T13:08:00', 'Delivered', 'cod', [[53, 1]], 'Maria Khan', 'Peshawar'),
-];
-export const orderTotals = (items) => {
-  const subtotal = sum(items.map((i) => i.product.price * i.quantity));
-  return { subtotal, delivery: items.length ? DELIVERY_FEE : 0, total: subtotal + (items.length ? DELIVERY_FEE : 0) };
-};
-
-// ---------------------------------------------------------------- fraud (Module 8)
-export const THRESHOLDS = { review: 40, alert: 70 };
-const check = (label, points, detail) => ({ label, points, detail });
-export const CASES = [
-  { order: SELLER_ORDERS[0], status: 'open', accountAge: '2 hours', checks: [
-    check('Order value', 25, 'Rs 270,247 is far above the usual order value.'), check('New account', 20, 'The account was created 2 hours before the order.'),
-    check('Several payment attempts', 22, '4 failed attempts in 6 minutes before this one.'), check('Quantity', 15, '3 units of the same phone in one order.'),
-    check('Delivery address', 0, 'The address has not been used by other accounts.')] },
-  { order: order('MICE-10484', '2026-12-18T15:26:00', 'Placed', 'card', [[21, 2]], 'Imran Shah', 'Multan'), status: 'open', accountAge: '1 day', checks: [
-    check('Order value', 25, 'Rs 380,248 is far above the usual order value.'), check('New account', 18, 'The account was created 1 day before the order.'),
-    check('Delivery address', 30, 'The same address was used by 3 other accounts this week.'), check('Quantity', 5, '2 units of the same laptop.'),
-    check('Several payment attempts', 0, 'Paid on the first attempt.')] },
-  { order: order('MICE-10476', '2026-12-17T02:44:00', 'Placed', 'card', [[77, 1]], 'Adeel Iqbal', 'Quetta'), status: 'open', accountAge: '5 months', checks: [
-    check('Order value', 18, 'Rs 150,249 is above the usual order value.'), check('Time of order', 8, 'Placed at 2:44 at night, unlike earlier orders.'),
-    check('Several payment attempts', 22, '3 failed attempts before this one.'), check('New account', 0, 'The account is 5 months old.')] },
-  { order: order('MICE-10468', '2026-12-16T21:10:00', 'Confirmed', 'card', [[13, 1]], 'Zainab Malik', 'Lahore'), status: 'approved', accountAge: '8 months', checks: [
-    check('Delivery address', 25, 'The delivery city differs from earlier orders.'), check('Order value', 18, 'Rs 90,249 is above the usual order value.')] },
-  { order: order('MICE-10460', '2026-12-15T17:38:00', 'Cancelled', 'card', [[65, 4]], 'Kamran Butt', 'Sialkot'), status: 'rejected', accountAge: '3 hours', checks: [
-    check('Order value', 25, 'Rs 220,246 is far above the usual order value.'), check('New account', 20, 'The account was created 3 hours before the order.'),
-    check('Quantity', 15, '4 units of the same tablet.'), check('Several payment attempts', 25, '5 failed attempts before this one.')] },
-].map((c) => ({ ...c, score: sum(c.checks.map((k) => k.points)) }));
-export const riskLevel = (score, t = THRESHOLDS) => (score >= t.alert ? 'high' : score >= t.review ? 'medium' : 'low');

@@ -142,6 +142,27 @@ only. `context` holds the conversation memory (requirements, products shown).
 **chat_messages** — messages with `role` `user` or `assistant`; `payload` holds the products,
 comparison and quick replies, and `task_id` the agent task that produced the answer.
 
+### Module 7 — Order Management
+
+**cart_items** — one row per customer and product (quantity 1–10).
+**orders** — `order_number` (MICE-10001 …), `status` `on_hold | placed | confirmed | shipped | delivered | cancelled`,
+`payment_method` `card | cod`, amounts copied at checkout (`total = subtotal + delivery_fee`) and the delivery address.
+**order_items** — product, seller at the time of the order, name and unit price copied, quantity, line total.
+**order_status_history** — every status change with a note and who made it (NULL = the system).
+**payments** — simulated payments: `paid | pending | failed | refunded | not_charged`. A declined test card is a
+`failed` row without an order, which Fraud Detection counts. Checkout also writes `purchase` rows to `user_interactions`.
+
+### Module 8 — Fraud Detection
+
+**fraud_settings** — one row (`id = 1`) with `review_threshold` and `alert_threshold`.
+**fraud_assessments** — one per order: `score` 0–100 (NULL if the AI service was down), `risk_level`,
+`checks` (JSON: key, label, points, detail), `review_status` `not_required | open | approved | rejected`,
+`reviewed_by`, `review_note`, `reviewed_at`, and `task_id` of the agent task.
+
+### Module 9 — Sales Forecasting
+
+No table of its own: it reads units per month from `order_items` and `orders`.
+
 **Foreign keys.** Every foreign key refers to the primary key `id` of its table. Migration 007
 replaced three columns that referred to natural keys (`agents.agent_key`, `categories.slug`);
 queries join on `id` and read the key or slug from the joined table.
@@ -150,9 +171,7 @@ queries join on `id` and read the key or slug from the joined table.
 
 | Future module | How it connects |
 |---|---|
-| 7. Order Management | `orders`, `order_items` referencing `users` and `products`; adds `purchase` rows to `user_interactions` |
-| 8. Fraud Detection | `fraud_assessments` referencing orders; new agent row |
-| 9–12. Forecasting, Analytics, Inventory, Pricing | tables referencing `products`; each new agent registered in `agents` and logged through `agent_tasks` |
+| 10–12. Analytics, Inventory, Pricing | read `orders` and `order_items`; each new agent registered in `agents` and logged through `agent_tasks` |
 
 ## 5. Setup
 

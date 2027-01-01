@@ -378,3 +378,60 @@ Errors: `404` unknown conversation or one of another account, `422` invalid mess
 | `GET /assistant/conversations` | *(logged in)* the latest 20 conversations |
 | `GET /assistant/conversations/:id` | the conversation with its messages |
 | `DELETE /assistant/conversations/:id` | *(logged in)* delete it |
+
+## Module 7 — Order Management
+
+Customers buy; sellers see and advance the orders for their own products; administrators see everything.
+Prices and stock are always read from the database at checkout.
+
+| Endpoint | Who | Purpose |
+|---|---|---|
+| `GET /cart` | customer | cart lines, subtotal, delivery fee (Rs 250), total, list of cities |
+| `POST /cart/items` | customer | `{ "productId": 37, "quantity": 1 }` (1–10 per product) |
+| `PATCH /cart/items/:productId` | customer | `{ "quantity": 2 }` |
+| `DELETE /cart/items/:productId` | customer | remove a line |
+| `POST /orders` | customer | checkout (below). Limit: 10 per 10 minutes |
+| `GET /orders?status=&page=` | customer | own orders, newest first |
+| `GET /orders/:number` | customer | one order with items, payment and status history |
+| `POST /orders/:number/cancel` | customer | `{ "reason": "Found a better price" }` — only `placed`, `confirmed` or `on_hold`; stock returns, card payment refunded |
+| `GET /seller/orders?status=&page=` | seller, admin | orders containing the seller's products, plus counts per status |
+| `POST /seller/orders/:number/status` | seller, admin | `{ "status": "confirmed" }` — one step at a time: placed → confirmed → shipped → delivered |
+| `GET /admin/payments?page=` | admin | all simulated payments, including declined attempts |
+
+### `POST /orders`
+```json
+{ "address": { "name": "Demo Customer", "phone": "+92 300 1234567", "street": "House 12, Street 4, F-8/3", "city": "Islamabad" },
+  "payment": "card", "testCard": "4242" }
+```
+`testCard` is `4242` (always approved) or `0002` (always declined); it is required for `card` and
+ignored for `cod`. No real card number is ever sent.
+`201` returns the order. Its `status` is `placed`, or `on_hold` when Fraud Detection held it
+(`underReview: true`; the customer never sees the score).
+Errors: `400` empty cart, `402 PAYMENT_DECLINED` (recorded as a failed payment, no order),
+`409 OUT_OF_STOCK`, `422` invalid address.
+
+## Module 8 — Fraud Detection  *(admin only)*
+
+Every new order is scored by the Fraud Detection Agent (task type `fraud_check`, visible in the Agent Monitor).
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /admin/fraud/cases?view=open` | orders on hold, highest score first, with `stats` (open, value on hold, scored, average score) |
+| `GET /admin/fraud/cases?view=history` | every held case with its decision |
+| `GET /admin/fraud/cases/:number` | one case: score, the seven checks with points and reasons, the order and its history |
+| `POST /admin/fraud/cases/:number/decision` | `{ "decision": "approve" \| "reject", "note": "…" }` — approve releases the order to the seller; reject cancels it, returns stock and refunds. `409` if already decided |
+| `GET /admin/fraud/settings` | thresholds `{ review, alert }` and all known scores (for the preview) |
+| `PUT /admin/fraud/settings` | `{ "review": 40, "alert": 70 }` — review must be lower than alert, both 1–100 |
+
+If the AI service is down, the order is held for a manual review with `score: null` and `level: "unknown"`.
+
+## Module 9 — Sales Forecasting  *(seller: own products, admin: all)*
+
+### `GET /seller/forecast?productId=&months=3`
+Express collects the units sold per product for the last 24 complete months (cancelled and held
+orders do not count) and runs the `sales_forecast` task. `months` is 1–6.
+`200`: `summary` (expected units, change, strongest month, backtest accuracy), `series` (actual,
+backtest, forecast, low, high), `seasonalIndex` (12 values, January first), `insights`, `products`
+(forecast per product with yearly trend and accuracy), `choices` and `taskId`.
+`409 NOT_ENOUGH_HISTORY` when fewer than 12 of the 24 months have sales. Without the AI service the
+answer is a three-month average marked `degraded: true`.

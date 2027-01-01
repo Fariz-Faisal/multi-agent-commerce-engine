@@ -69,6 +69,7 @@ npm install
 cp .env.example .env          # set DATABASE_URL, TEST_DATABASE_URL, JWT_SECRET, AI_SERVICE_KEY
 npm run db:setup              # migrations and 120 sample products
 npm run seed:demo-users       # local demo accounts
+npm run seed:demo-orders      # 24 months of sample orders and fraud cases (AI service running)
 
 # AI service
 cd ../ai-service
@@ -112,10 +113,18 @@ cd ai-service && python -m pytest     # virtual environment active, database see
 | 2 | AI Agent Coordination | implemented |
 | 3 | Intelligent Product Search | implemented |
 | 4 | Product Management | implemented |
-| 5 | Smart Recommendations | implemented (purchase history starts with Module 7) |
+| 5 | Smart Recommendations | implemented (purchases from Module 7 count three times a view) |
 | 6 | AI Shopping Assistant | implemented |
 
-Modules 7–12 are planned for later phases and are not implemented.
+## Current phase (P2)
+
+| # | Module | Status |
+|---|---|---|
+| 7 | Order Management (cart, checkout, simulated payments, order tracking) | implemented |
+| 8 | Fraud Detection (risk score with explained checks, review queue, thresholds) | implemented |
+| 9 | Sales Forecasting (seasonal index × trend, backtested accuracy) | implemented |
+
+Modules 10–12 (Analytics, Inventory, Pricing) have interface designs with sample data only.
 
 ## Repository layout
 
@@ -136,5 +145,6 @@ postman/      Postman collection for API testing
 - [x] Step 4 — Agent task lifecycle, search API and fallback → see [docs/api.md](docs/api.md)
 - [x] Step 5 — React + Tailwind frontend → see [docs/setup.md](docs/setup.md) (Section 9: demonstration script)
 - [x] Product Management, Smart Recommendations and AI Shopping Assistant (Modules 4–6)
+- [x] Order Management, Fraud Detection and Sales Forecasting (Modules 7–9)
 - [ ] Step 6 — Tests and Postman collection
 - [ ] Step 7 — Full documentation and run guide

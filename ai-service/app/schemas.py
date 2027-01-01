@@ -4,6 +4,7 @@ Express validates user input first; this is a second layer of defence.
 """
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -98,6 +99,99 @@ class AssistantInput(BaseModel):
     signals: CustomerSignals = Field(default_factory=CustomerSignals)
 
 
+class FraudOrder(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    total: float = Field(gt=0)
+    item_count: int = Field(ge=1, le=100)
+    max_quantity: int = Field(ge=1, le=100)
+    max_quantity_unit_price: float = Field(ge=0)
+    payment_method: Literal["card", "cod"]
+    hour: int = Field(ge=0, le=23)
+    time: str | None = Field(default=None, max_length=5)
+    city: str = Field(min_length=1, max_length=60)
+
+
+class FraudCustomer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    account_age_hours: float = Field(ge=0)
+    previous_orders: int = Field(ge=0)
+    previous_average: float | None = Field(default=None, ge=0)
+    previous_cities: list[str] = Field(default_factory=list, max_length=20)
+    night_orders_before: int = Field(default=0, ge=0)
+    failed_payments_last_hour: int = Field(default=0, ge=0)
+    failed_payments_minutes: float | None = Field(default=None, ge=0)
+
+
+class FraudAddress(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    other_accounts: int = Field(default=0, ge=0)
+
+
+class FraudPlatform(BaseModel):
+    """Statistics of recent order values on the platform (log scale)."""
+    model_config = ConfigDict(extra="forbid")
+
+    order_count: int = Field(default=0, ge=0)
+    log_mean: float | None = None
+    log_std: float | None = Field(default=None, ge=0)
+
+
+class FraudThresholds(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    review: int = Field(default=40, ge=1, le=99)
+    alert: int = Field(default=70, ge=2, le=100)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.review >= self.alert:
+            raise ValueError("review must be lower than alert")
+        return self
+
+
+class FraudCheckInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    order: FraudOrder
+    customer: FraudCustomer
+    address: FraudAddress = Field(default_factory=FraudAddress)
+    platform: FraudPlatform = Field(default_factory=FraudPlatform)
+    thresholds: FraudThresholds = Field(default_factory=FraudThresholds)
+    order_number: str | None = Field(default=None, max_length=20)
+
+
+class ProductSales(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: int = Field(ge=1)
+    name: str = Field(min_length=1, max_length=200)
+    units: list[float] = Field(min_length=1, max_length=60)
+
+
+class SalesForecastInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    months: list[str] = Field(min_length=12, max_length=60)
+    products: list[ProductSales] = Field(min_length=1, max_length=500)
+    horizon: int = Field(default=3, ge=1, le=6)
+    product_id: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def consistent(self):
+        if any(not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", m) for m in self.months):
+            raise ValueError("months must look like 2026-11")
+        if any(len(p.units) != len(self.months) for p in self.products):
+            raise ValueError("every product needs one value per month")
+        if any(u < 0 for p in self.products for u in p.units):
+            raise ValueError("units cannot be negative")
+        if self.product_id is not None and all(p.id != self.product_id for p in self.products):
+            raise ValueError("product_id is not in products")
+        return self
+
+
 class WorkflowRunRequest(BaseModel):
     task_id: int | None = None
     task_type: str = Field(pattern=r"^[a-z][a-z0-9_]*$", max_length=60)
@@ -109,4 +203,6 @@ TASK_INPUT_SCHEMAS: dict[str, type[BaseModel]] = {
     "product_search": ProductSearchInput,
     "recommendations": RecommendationInput,
     "shopping_assistant": AssistantInput,
+    "fraud_check": FraudCheckInput,
+    "sales_forecast": SalesForecastInput,
 }

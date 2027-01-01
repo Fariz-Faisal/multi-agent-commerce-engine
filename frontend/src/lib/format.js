@@ -49,6 +49,8 @@ export const AGENTS = {
   dialogue_understanding: { name: 'Dialogue Understanding', color: 'var(--color-agent-dialogue)', short: 'DU' },
   product_knowledge: { name: 'Product Knowledge', color: 'var(--color-agent-knowledge)', short: 'PK' },
   shopping_assistant: { name: 'Shopping Assistant', color: 'var(--color-agent-assistant)', short: 'SA' },
+  fraud_detection: { name: 'Fraud Detection', color: 'var(--color-agent-fraud)', short: 'FD' },
+  sales_forecasting: { name: 'Sales Forecasting', color: 'var(--color-agent-forecast)', short: 'SF' },
 };
 export const SYSTEM_AGENT = { name: 'Express API', color: 'var(--color-agent-system)', short: 'API' };
 
@@ -56,6 +58,8 @@ export const TASK_TYPE_LABEL = {
   product_search: 'Intelligent Product Search',
   recommendations: 'Smart Recommendations',
   shopping_assistant: 'AI Shopping Assistant',
+  fraud_check: 'Fraud Detection',
+  sales_forecast: 'Sales Forecasting',
 };
 
 export function agentMeta(key) {

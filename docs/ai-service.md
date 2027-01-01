@@ -245,9 +245,34 @@ and `error: { "agent", "type", "message" }`.
 
 Errors: `401` missing/wrong key, `404` unknown task type, `422` invalid input.
 
-## 8. Adding a future agent (e.g. Module 8, Fraud Detection)
+## 8. Fraud Detection and Sales Forecasting (Modules 8 and 9)
 
-1. Create `app/agents/fraud_detection.py` with `class FraudDetectionAgent(BaseAgent)` and implement `execute()`.
+Both workflows are `START → orchestrator → <agent> → result_aggregator → END`.
+
+**Fraud Detection Agent** (`fraud_check`, `app/agents/fraud_detection.py`). Express sends facts about the
+order as they were when it was placed; the agent adds the points of seven checks (capped at 100):
+
+| Check | Most points | Rule |
+|---|---|---|
+| Order value | 25 | z-score of ln(total) against the last 90 days: ≥ 2.5 → 25, ≥ 1.5 → 15; or 20 when ≥ 4 × the customer's own average |
+| New account | 20 | younger than 24 hours → 20, younger than 7 days → 10 |
+| Payment attempts | 25 | declined cards in the hour before: 1 → 8, 2 → 15, 3–4 → 22, 5+ → 25 |
+| Quantity | 15 | ≥ 3 units of one product of Rs 20,000+ → 15 (2 → 5); 5+ units of anything → 10 |
+| Delivery address | 30 | used by other accounts in 30 days: 1 → 15, 2+ → 30 |
+| Time of order | 8 | 00:00–04:59 Pakistan time, unlike earlier orders |
+| Delivery city | 10 | a city the customer never ordered to (after 2+ orders) |
+
+The Result Aggregator turns the score into `accept`, `review` (score ≥ review threshold) or `alert` (≥ alert threshold).
+
+**Sales Forecasting Agent** (`sales_forecast`, `app/agents/sales_forecasting.py`). Classical multiplicative
+decomposition: a seasonal index per calendar month from the pooled totals of all products (ratio to a
+least-squares trend line), a straight trend line per product on deseasonalised sales, forecast = trend × season,
+80% band = forecast × (1 ± 1.28 × relative error × √months ahead). Accuracy is a backtest: each of the last
+12 months is predicted from the months before it only, and accuracy = 100% − mean absolute percentage error.
+
+## 9. Adding a future agent (e.g. Module 11, Inventory Optimization)
+
+1. Create `app/agents/inventory.py` with `class InventoryAgent(BaseAgent)` and implement `execute()`.
 2. Build its LangGraph in `app/orchestration/graph.py` (it can reuse existing agents as nodes).
 3. Register both in `build_default_registry()` (`app/orchestration/runner.py`).
 4. Add an input schema in `app/schemas.py` and a row in the `agents` table seed.
@@ -255,7 +280,7 @@ Errors: `401` missing/wrong key, `404` unknown task type, `422` invalid input.
 
 Nothing in the existing workflows changes.
 
-## 9. Files
+## 10. Files
 
 ```
 ai-service/

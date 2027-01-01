@@ -6,8 +6,10 @@ This module also creates the default registry:
   agents:    orchestrator, query_understanding, product_search,
              query_relaxation, result_aggregator
              preference_analysis, recommendation,
-             dialogue_understanding, product_knowledge, shopping_assistant
-  workflows: product_search, recommendations, shopping_assistant
+             dialogue_understanding, product_knowledge, shopping_assistant,
+             fraud_detection, sales_forecasting
+  workflows: product_search, recommendations, shopping_assistant,
+             fraud_check, sales_forecast
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ import time
 
 from app.agents.base import AgentExecutionError
 from app.agents.dialogue_understanding import DialogueUnderstandingAgent
+from app.agents.fraud_detection import FraudDetectionAgent
 from app.agents.orchestrator import OrchestratorAgent, ResultEvaluator
 from app.agents.product_knowledge import ProductKnowledgeAgent
 from app.agents.product_search import ProductSearchAgent
@@ -23,8 +26,15 @@ from app.agents.query_relaxation import QueryRelaxationAgent
 from app.agents.query_understanding import QueryUnderstandingAgent
 from app.agents.recommendation import RecommendationAgent
 from app.agents.result_aggregator import ResultAggregatorAgent
+from app.agents.sales_forecasting import SalesForecastingAgent
 from app.agents.shopping_assistant import ShoppingAssistantAgent
-from app.orchestration.graph import build_assistant_graph, build_product_search_graph, build_recommendation_graph
+from app.orchestration.graph import (
+    build_assistant_graph,
+    build_forecast_graph,
+    build_fraud_graph,
+    build_product_search_graph,
+    build_recommendation_graph,
+)
 from app.orchestration.registry import AgentRegistry, WorkflowDefinition
 from app.orchestration.trace import TraceRecorder
 
@@ -49,6 +59,8 @@ def build_default_registry() -> AgentRegistry:
         DialogueUnderstandingAgent(),
         ProductKnowledgeAgent(),
         ShoppingAssistantAgent(),
+        FraudDetectionAgent(),
+        SalesForecastingAgent(),
     ):
         registry.register_agent(agent)
     registry.result_evaluator = ResultEvaluator()
@@ -82,6 +94,26 @@ def build_default_registry() -> AgentRegistry:
             agents=["dialogue_understanding", "orchestrator", "product_search", "query_relaxation", "preference_analysis",
                     "recommendation", "product_knowledge", "shopping_assistant"],
             primary_agent="shopping_assistant",
+        )
+    )
+    registry.register_workflow(
+        WorkflowDefinition(
+            task_type="fraud_check",
+            name="Fraud Detection",
+            description="Score a new order from 0 to 100 with explained checks, then decide: accept, hold for review, or alert.",
+            builder=build_fraud_graph,
+            agents=["orchestrator", "fraud_detection", "result_aggregator"],
+            primary_agent="fraud_detection",
+        )
+    )
+    registry.register_workflow(
+        WorkflowDefinition(
+            task_type="sales_forecast",
+            name="Sales Forecasting",
+            description="Forecast monthly demand per product from past orders and report the backtest accuracy.",
+            builder=build_forecast_graph,
+            agents=["orchestrator", "sales_forecasting", "result_aggregator"],
+            primary_agent="sales_forecasting",
         )
     )
     # Future modules register further workflows here.

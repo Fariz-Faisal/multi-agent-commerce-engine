@@ -52,6 +52,7 @@ Leave the `SMTP_*` lines empty in development (see "Password reset" below).
 ```bash
 npm run db:setup           # migrations + seed data (120 products)
 npm run seed:demo-users    # one account per role, password Demo12345
+npm run seed:demo-orders   # Modules 7-9: 24 months of orders and five fraud cases (start the AI service first)
 ```
 
 | Email | Role |

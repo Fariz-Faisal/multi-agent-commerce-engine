@@ -22,7 +22,7 @@ INSERT INTO categories (name, slug, description) VALUES
   ('Gaming',                 'gaming',       'Consoles, handhelds, controllers and gaming peripherals')
 ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description;
 
--- Agents that are IMPLEMENTED (Modules 2, 3, 5 and 6).
+-- Agents that are IMPLEMENTED (Modules 2, 3, 5, 6, 8 and 9).
 -- Future agents are registered here when their modules are built.
 INSERT INTO agents (agent_key, name, description, module, version) VALUES
   ('orchestrator',
@@ -64,7 +64,15 @@ INSERT INTO agents (agent_key, name, description, module, version) VALUES
   ('shopping_assistant',
    'Shopping Assistant Agent',
    'Writes the chat reply from the other agents'' results and guides the customer to the next step.',
-   'AI Shopping Assistant', '1.0.0')
+   'AI Shopping Assistant', '1.0.0'),
+  ('fraud_detection',
+   'Fraud Detection Agent',
+   'Gives every new order a risk score from 0 to 100 from weighted checks and a statistical outlier test, and explains each point.',
+   'Fraud Detection', '1.0.0'),
+  ('sales_forecasting',
+   'Sales Forecasting Agent',
+   'Forecasts monthly demand per product from past orders with a seasonal index and a linear trend, and measures its own accuracy.',
+   'Sales Forecasting', '1.0.0')
 ON CONFLICT (agent_key) DO UPDATE SET
   name = EXCLUDED.name, description = EXCLUDED.description,
   module = EXCLUDED.module, version = EXCLUDED.version;
